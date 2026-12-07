@@ -1,0 +1,198 @@
+'use strict';
+// Uji lokal sistem akses per-pembeli (tanpa Vercel, tanpa Upstash, tanpa Resend asli).
+// Jalankan:  npm test   (dari ~/workspace/akses-pembeli, setelah npm run sync-apps)
+// Mode penyimpanan: memory. Email: fetch dimock — tidak ada email betulan terkirim.
+process.env.STORE = 'memory';
+process.env.ADMIN_SECRET = 'test-admin-secret';
+process.env.RESEND_API_KEY = 're_test_key';
+process.env.EMAIL_FROM = 'Muhjamilz <akses@muhjamilz.id>';
+process.env.LYNK_MERCHANT_KEY = 'test-merchant-key';
+process.env.APPS_DIR = require('path').join(__dirname, '..', 'apps');
+
+const crypto = require('crypto');
+const gate = require('../api/gate');
+const webhook = require('../api/webhook/lynk');
+const admin = require('../api/admin');
+const { getStore } = require('../lib/store');
+const { issueToken, buildLink } = require('../lib/tokens');
+
+// ---- mock fetch (Resend) ----
+const mailCalls = [];
+global.fetch = async (url, opts) => {
+  mailCalls.push({ url, body: JSON.parse(opts.body) });
+  return { ok: true, status: 200, json: async () => ({ id: 're_mock123' }) };
+};
+
+// ---- mock req/res ----
+function mockReq({ method = 'GET', url = '/', headers = {}, body = null }) {
+  const listeners = {};
+  const req = {
+    method, url,
+    headers: Object.fromEntries(Object.entries(headers).map(([k, v]) => [k.toLowerCase(), v])),
+    on(event, fn) { (listeners[event] = listeners[event] || []).push(fn); return req; },
+    _emit() {
+      if (body !== null) (listeners.data || []).forEach((f) => f(Buffer.from(body)));
+      (listeners.end || []).forEach((f) => f());
+    },
+  };
+  return req;
+}
+function mockRes() {
+  let resolve;
+  const done = new Promise((r) => { resolve = r; });
+  const res = {
+    statusCode: null, headers: {}, chunks: [],
+    writeHead(code, headers) { this.statusCode = code; Object.assign(this.headers, headers || {}); },
+    end(chunk) { if (chunk) this.chunks.push(Buffer.from(chunk)); resolve(this); },
+    get body() { return Buffer.concat(this.chunks).toString('utf8'); },
+    done,
+  };
+  return res;
+}
+async function call(handler, reqOpts) {
+  const req = mockReq(reqOpts);
+  const res = mockRes();
+  const p = handler(req, res);
+  req._emit();
+  await p;
+  return res;
+}
+
+let pass = 0, fail = 0;
+function check(name, cond, extra = '') {
+  if (cond) { pass++; console.log(`  PASS  ${name}`); }
+  else { fail++; console.log(`  FAIL  ${name} ${extra}`); }
+}
+
+(async () => {
+  console.log('== 1. Terbitkan token: tiap pembeli berbeda ==');
+  const a = await issueToken({ email: 'ani@example.com', product: 'badai', source: 'manual' });
+  const b = await issueToken({ email: 'budi@example.com', product: 'badai', source: 'manual' });
+  const c = await issueToken({ email: 'ani@example.com', product: 'sky', source: 'manual' });
+  check('token A != token B (pembeli beda)', a.record.token !== b.record.token);
+  check('token Badai != token Sky (produk beda)', a.record.token !== c.record.token);
+  check('token panjang 43 karakter (256-bit)', a.record.token.length === 43);
+  const linkA = buildLink('https://akses.example.com', 'badai', a.record.token);
+  const linkB = buildLink('https://akses.example.com', 'badai', b.record.token);
+  check('link tiap pembeli berbeda', linkA !== linkB);
+  check('format link benar', linkA.startsWith('https://akses.example.com/badai?k='));
+
+  console.log('== 2. Gate: token valid tampilkan aplikasi ==');
+  let r = await call(gate, { url: `/badai?k=${a.record.token}` });
+  check('gate valid -> 200', r.statusCode === 200, `dapat ${r.statusCode}`);
+  check('gate valid -> isi aplikasi Badai tampil', r.body.includes('Studio Prompt Badai'));
+  check('gate valid -> no-store (tidak di-cache)', /no-store/.test(r.headers['Cache-Control'] || ''));
+  r = await call(gate, { url: `/sky?k=${c.record.token}` });
+  check('gate valid Sky -> 200 + isi Sky', r.statusCode === 200 && r.body.includes('Sky Ladder Studio'));
+
+  console.log('== 3. Gate: token salah / kosong / produk salah -> ditolak ==');
+  r = await call(gate, { url: '/badai?k=token-ngawur-123' });
+  check('token salah -> 403', r.statusCode === 403, `dapat ${r.statusCode}`);
+  check('token salah -> halaman tolak sopan, tanpa isi aplikasi', r.body.includes('tidak bisa dibuka') && !r.body.includes('Buat prompt'));
+  r = await call(gate, { url: '/badai' });
+  check('tanpa token -> 403', r.statusCode === 403);
+  r = await call(gate, { url: `/sky?k=${a.record.token}` });
+  check('token Badai dipakai di /sky -> 403', r.statusCode === 403, `dapat ${r.statusCode}`);
+
+  console.log('== 4. Revoke: token dicabut -> ditolak ==');
+  const store = getStore();
+  const rec = await store.getToken(a.record.token);
+  rec.revoked = true; rec.revokedAt = Date.now();
+  await store.saveToken(rec);
+  r = await call(gate, { url: `/badai?k=${a.record.token}` });
+  check('token dicabut -> 403', r.statusCode === 403, `dapat ${r.statusCode}`);
+
+  console.log('== 5. Webhook lynk.id: pembayaran sukses -> token + email ==');
+  mailCalls.length = 0;
+  const payload1 = {
+    event: 'payment.success',
+    data: {
+      order_id: 'ORD-1001',
+      customer_name: 'Citra',
+      customer_email: 'citra@example.com',
+      customer_phone: '6281234567890',
+      product_name: 'Studio Prompt Badai',
+      total_amount: 20000,
+    },
+  };
+  const sig1 = crypto.createHmac('sha256', 'test-merchant-key').update(JSON.stringify(payload1)).digest('hex');
+  r = await call(webhook, {
+    method: 'POST', url: '/api/webhook/lynk',
+    headers: { 'content-type': 'application/json', 'x-lynk-signature': sig1 },
+    body: JSON.stringify(payload1),
+  });
+  check('webhook valid -> 200', r.statusCode === 200, `dapat ${r.statusCode} ${r.body}`);
+  const w1 = JSON.parse(r.body);
+  check('webhook -> token dibuat + email terkirim', w1.ok === true && w1.created === true && w1.emailSent === true, r.body);
+  check('email dikirim ke email pembeli', mailCalls.length === 1 && mailCalls[0].body.to[0] === 'citra@example.com');
+  check('email berisi link akses', mailCalls[0].body.html.includes('/badai?k='));
+  const saved = await store.getByOrder('ORD-1001');
+  check('token tersimpan dengan order_id', saved && saved.email === 'citra@example.com' && saved.product === 'badai');
+
+  console.log('== 6. Webhook: order sama dikirim 2x -> tidak duplikat ==');
+  mailCalls.length = 0;
+  r = await call(webhook, {
+    method: 'POST', url: '/api/webhook/lynk',
+    headers: { 'content-type': 'application/json', 'x-lynk-signature': sig1 },
+    body: JSON.stringify(payload1),
+  });
+  const w2 = JSON.parse(r.body);
+  check('webhook ulang -> created=false, email tidak dikirim lagi', w2.created === false && mailCalls.length === 0, r.body);
+
+  console.log('== 7. Webhook: bentuk payload datar (tanpa nesting data) ==');
+  const payload2 = {
+    orderId: 'ORD-1002', email: 'dedi@example.com',
+    product: 'Sky Ladder Studio', amount: 23000, name: 'Dedi',
+  };
+  const sig2 = crypto.createHmac('sha256', 'test-merchant-key').update(JSON.stringify(payload2)).digest('hex');
+  r = await call(webhook, {
+    method: 'POST', url: '/api/webhook/lynk',
+    headers: { 'content-type': 'application/json', 'x-signature': `sha256=${sig2}` },
+    body: JSON.stringify(payload2),
+  });
+  const w3 = JSON.parse(r.body);
+  check('payload datar -> token Sky dibuat', w3.ok === true && w3.created === true, r.body);
+  const saved2 = await store.getByOrder('ORD-1002');
+  check('produk terdeteksi Sky dari nama', saved2 && saved2.product === 'sky');
+
+  console.log('== 8. Webhook: tanda tangan salah -> 401, tanpa token ==');
+  r = await call(webhook, {
+    method: 'POST', url: '/api/webhook/lynk',
+    headers: { 'content-type': 'application/json', 'x-lynk-signature': '0'.repeat(64) },
+    body: JSON.stringify({ order_id: 'ORD-1003', customer_email: 'x@example.com', product_name: 'Studio Prompt Badai' }),
+  });
+  check('signature salah -> 401', r.statusCode === 401, `dapat ${r.statusCode}`);
+  check('tidak ada token untuk ORD-1003', (await store.getByOrder('ORD-1003')) === null);
+
+  console.log('== 9. Webhook: ping Test URL -> 200 tanpa token ==');
+  r = await call(webhook, {
+    method: 'POST', url: '/api/webhook/lynk',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ event: 'webhook.test' }),
+  });
+  const w4 = JSON.parse(r.body);
+  check('test ping -> 200 test:true', r.statusCode === 200 && w4.test === true, r.body);
+
+  console.log('== 10. Admin: tanpa kunci -> 401; dengan kunci -> issue/list/revoke ==');
+  r = await call(admin, { method: 'POST', url: '/api/admin', body: JSON.stringify({ action: 'list' }) });
+  check('admin tanpa kunci -> 401', r.statusCode === 401, `dapat ${r.statusCode}`);
+  r = await call(admin, {
+    method: 'POST', url: '/api/admin?key=test-admin-secret',
+    body: JSON.stringify({ action: 'issue', email: 'ella@example.com', product: 'sky' }),
+  });
+  const adm = JSON.parse(r.body);
+  check('admin issue -> 200 + link', r.statusCode === 200 && adm.ok && adm.link.includes('/sky?k='), r.body);
+  r = await call(admin, { method: 'POST', url: '/api/admin?key=test-admin-secret', body: JSON.stringify({ action: 'list' }) });
+  const list = JSON.parse(r.body);
+  check('admin list -> menampilkan token', list.ok && list.tokens.some((t) => t.email === 'ella@example.com'), r.body);
+  r = await call(admin, {
+    method: 'POST', url: '/api/admin?key=test-admin-secret',
+    body: JSON.stringify({ action: 'revoke', token: adm.token }),
+  });
+  check('admin revoke -> 200', r.statusCode === 200 && JSON.parse(r.body).ok, r.body);
+  r = await call(gate, { url: `/sky?k=${adm.token}` });
+  check('token hasil revoke admin -> gate 403', r.statusCode === 403, `dapat ${r.statusCode}`);
+
+  console.log(`\nHASIL: ${pass} lolos, ${fail} gagal`);
+  process.exit(fail ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });

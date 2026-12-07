@@ -1,0 +1,1 @@
+{"functions":{"api/gate.js":{"includeFiles":"apps/{badai,sky}.html"}},"rewrites":[{"destination":"/api/gate?product=badai","source":"/badai"},{"destination":"/api/gate?product=sky","source":"/sky"}]}

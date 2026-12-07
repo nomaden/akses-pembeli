@@ -1,0 +1,1016 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Studio Prompt Badai</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e9efee; --bg2:#dde7e5; --card:#ffffff; --card2:#f4f7f6;
+  --ink:#122b31; --ink2:#3d555b; --muted:#6b8288; --line:#d3dedb;
+  --teal:#0f3a42; --teal2:#14505c; --amber:#a86e0a; --amber-bg:#b7791f; --amber-text:#8a5d08;
+  --btn:#9a6a12; --btn-ink:#fff; --chip:#eef3f2;
+  --radius:18px; --shadow:0 6px 24px rgba(15,45,52,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0d1a1e; --bg2:#0a1518; --card:#15262b; --card2:#1a2f35; --ink:#eef6f5; --ink2:#c3d4d2; --muted:#8aa3a6; --line:#2a4147; --teal:#a8d8de; --chip:#1e343a; --shadow:0 6px 24px rgba(0,0,0,.35); --amber:#e0a83a; --amber-text:#e8b84b; }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:linear-gradient(180deg,var(--bg),var(--bg2));color:var(--ink);line-height:1.55}
+.wrap{max-width:880px;margin:0 auto;padding:22px 16px 110px}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.05;letter-spacing:-.03em;margin:6px 0 10px;font-weight:800;color:var(--ink)}
+h1 span{color:#c0392b}
+.lead{color:var(--ink2);font-size:16px;max-width:640px;margin:0 0 6px}
+.badge{display:inline-flex;gap:8px;flex-wrap:wrap;margin:14px 0 18px}
+.badge i{font-style:normal;font-size:12.5px;font-weight:700;background:var(--card);border:1px solid var(--line);padding:7px 10px;border-radius:999px;color:var(--ink2)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin:14px 0;box-shadow:var(--shadow)}
+.card h2{font-size:19px;margin:0 0 14px;letter-spacing:-.01em}
+.card h2 small{color:var(--muted);font-weight:600;font-size:13px;margin-left:6px}
+label{display:block;font-size:13.5px;font-weight:600;color:var(--ink2);margin:14px 0 6px}
+label:first-of-type{margin-top:0}
+select,input[type=text],textarea{width:100%;min-height:48px;border:1.5px solid var(--line);background:var(--card2);color:var(--ink);border-radius:12px;padding:11px 12px;font:inherit;font-size:15px}
+textarea{min-height:84px;resize:vertical}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.grid2{grid-template-columns:1fr}}
+input[type=range]{width:100%;accent-color:var(--amber-bg);height:36px}
+.range-labels{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);margin-top:2px}
+.range-labels b{color:var(--amber-text);font-size:14px;text-align:center;flex:1}
+/* reference upload */
+.drop{border:2px dashed var(--line);background:var(--card2);border-radius:14px;padding:18px;text-align:center;cursor:pointer;transition:.15s}
+.drop:hover,.drop.over{border-color:var(--amber-bg);background:#fdf6e3}
+@media(prefers-color-scheme:dark){.drop:hover,.drop.over{background:#2a2413}}
+.drop strong{display:block;font-size:15px}
+.drop span{font-size:13px;color:var(--muted)}
+.drop input{display:none}
+.ref-preview{display:none;margin-top:14px;gap:12px;align-items:flex-start}
+.ref-preview.show{display:flex}
+.ref-preview img{width:118px;height:88px;object-fit:cover;border-radius:10px;border:1px solid var(--line);flex-shrink:0}
+.ref-meta{flex:1;min-width:0}
+.ref-meta b{font-size:14px;word-break:break-all;display:block}
+.ref-meta p{margin:4px 0 8px;font-size:13px;color:var(--muted)}
+.btn-small{min-height:38px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;cursor:pointer;font-size:13px}
+.check{display:flex;gap:10px;align-items:flex-start;background:var(--chip);padding:12px;border-radius:12px;margin-top:14px;cursor:pointer}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--teal2);flex-shrink:0}
+.check span{font-size:14px}
+.check small{display:block;color:var(--muted);margin-top:2px}
+/* actions */
+.actions{position:static;display:flex;gap:10px;margin-top:18px;z-index:5;background:color-mix(in srgb,var(--card) 88%, transparent);backdrop-filter:blur(10px);padding:10px;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.actions button{flex:1;min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;font-size:15px;cursor:pointer;padding:10px 6px}
+.actions .primary{background:var(--btn);color:#fff;border-color:var(--btn);flex:1.35}
+.actions button:active{transform:scale(.98)}
+/* output */
+.output{display:none}
+.output.show{display:block}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{min-height:44px;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--ink2);font-weight:800;cursor:pointer;font-size:14px}
+.tabs button.active{background:var(--teal2);color:#fff;border-color:var(--teal2)}
+@media(prefers-color-scheme:dark){.tabs button.active{background:#e8b84b;color:#1a1405;border-color:#e8b84b}}
+.outbox{background:#0f2227;color:#eaf4f2;border-radius:14px;padding:16px;position:relative}
+@media(prefers-color-scheme:dark){.outbox{background:#081417}}
+.outbox pre{white-space:pre-wrap;word-break:break-word;font-family:"JetBrains Mono",monospace;font-size:13.5px;line-height:1.65;margin:0;max-height:520px;overflow:auto}
+.outbox p{white-space:pre-wrap;font-size:15px;line-height:1.7;margin:0}
+.copyrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.copyrow button{min-height:46px;padding:10px 16px;border-radius:11px;border:0;font-weight:800;cursor:pointer;font-size:14px}
+.copy-main{background:var(--amber-bg);color:#fff}
+.copy-ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)!important}
+.hint{font-size:13px;color:var(--muted);margin-top:10px}
+.variations{display:none}
+.variations.show{display:block}
+.var-item{border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:13px;margin:10px 0}
+.var-item b{font-size:14px}
+.var-item p{font-size:13.5px;color:var(--ink2);margin:6px 0 10px}
+.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:86px;background:#122b31;color:#fff;padding:11px 16px;border-radius:999px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.foot{font-size:12.5px;color:var(--muted);text-align:center;margin-top:22px}
+.hidden{display:none!important}
+/* mode switch */
+.mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 6px}
+@media(max-width:560px){.mode-switch{grid-template-columns:1fr}}
+.mode-btn{text-align:left;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:14px 16px;cursor:pointer;font:inherit;box-shadow:var(--shadow)}
+.mode-btn b{display:block;font-size:16px}
+.mode-btn span{display:block;font-size:13px;color:var(--muted);margin-top:3px;line-height:1.45}
+.mode-btn.active{border-color:var(--amber-bg);background:#fdf6e3;box-shadow:0 0 0 1px var(--amber-bg),var(--shadow)}
+@media(prefers-color-scheme:dark){.mode-btn.active{background:#2a2413}}
+.mode-btn.active span{color:var(--ink2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Studio Prompt Badai <span>&amp; Pemandangan</span></h1>
+    <p class="lead">Pilih mode dulu: <b>Badai</b> untuk adegan cuaca ekstrem, atau <b>Pemandangan Saja</b> untuk alam murni tanpa badai dan tanpa orang. Isi formulir, lalu salin <b>prompt gambar</b> dan <b>prompt video</b> yang saling nyambung — ditulis dalam bahasa Inggris karena paling akurat di model AI, lengkap dengan opsi <b>prompt JSON</b> dan <b>gambar referensi sebagai latar</b>. <b>Semua hasil dikunci realistis seperti rekaman kamera asli — tidak boleh terlihat AI.</b></p>
+    <div class="badge"><i>📸 Realistis — anti tampilan AI</i><i>🌩️ Mode Badai</i><i>🏞️ Pemandangan Saja</i><i>🎧 ASMR Suara Alam</i><i>🎬 Prompt Video</i><i>{ } Prompt JSON</i><i>🖼️ Latar dari Referensi</i><i>🎲 Acak &amp; Variasi ×5</i></div>
+  </header>
+
+  <!-- MODE -->
+  <div class="mode-switch" role="group" aria-label="Pilih mode prompt">
+    <button class="mode-btn active" id="modeStorm" type="button" aria-pressed="true"><b>🌩️ Mode Badai</b><span>Hujan deras, petir, banjir, angin kencang — subjek manusia berjuang di tengah cuaca ekstrem.</span></button>
+    <button class="mode-btn" id="modeScenery" type="button" aria-pressed="false"><b>🏞️ Pemandangan Saja</b><span>Alam murni: pantai, gunung, sawah, hutan, danau. Tanpa badai, tanpa orang — yang bergerak hanya alamnya.</span></button>
+  </div>
+
+  <!-- 1 LOKASI -->
+  <section class="card">
+    <h2>1. Lokasi</h2>
+    <label for="locCat">Kategori lokasi</label>
+    <select id="locCat"></select>
+    <label for="locDetail">Detail lokasi</label>
+    <select id="locDetail"></select>
+    <label for="locCustom">Tambahan detail lokasi <small style="color:var(--muted)">(opsional, bahasa bebas)</small></label>
+    <input type="text" id="locCustom" placeholder="Contoh: ada warung kopi kecil dengan lampu kuning di ujung gang">
+  </section>
+
+  <!-- 2 CUACA -->
+  <section class="card">
+    <h2 id="sec2Title">2. Cuaca dan suasana</h2>
+    <div id="stormFields">
+    <label for="stormType">Jenis badai</label>
+    <select id="stormType">
+      <option value="torrential tropical downpour, sheets of rain falling at an angle, puddles exploding with raindrops, rooftops drumming under the rain">Hujan deras tropis</option>
+      <option value="violent thunderstorm with frequent lightning strikes illuminating the whole sky, thunder cracking and rolling, rain flashing white with each strike">Badai petir</option>
+      <option value="powerful typhoon, destructive horizontal rain, debris flying through the air, palm trees bent almost flat, power lines whipping">Angin topan</option>
+      <option value="hailstorm, ice pellets hammering tin rooftops and bouncing off the wet ground, people covering their heads and running for shelter">Hujan es</option>
+      <option value="thick storm fog rolling in low, visibility dropping to a few meters, lights glowing as halos through the mist, distant shapes disappearing">Kabut tebal badai</option>
+      <option value="flash flood surging through the area, muddy brown water rising fast carrying branches and debris, currents pulling at everything">Banjir bandang</option>
+      <option value="fierce wind and dust storm, dry leaves, dust and plastic swirling in powerful gusts, signs and tarps flapping violently, eyes squinting against the grit">Angin kencang dan debu</option>
+      <option value="storm drizzle, fine relentless rain carried sideways by gusting wind, everything soaked through, low grey clouds moving fast">Hujan gerimis badai</option>
+      <option value="tornado / puting beliung approaching, rotating funnel cloud touching down, debris spiral rising, sudden violent gusts from all directions">Puting beliung</option>
+      <option value="blizzard snowstorm, heavy snow driven horizontally by freezing wind, whiteout conditions, snow piling against doors and windows">Badai salju (variasi)</option>
+      <option value="coastal storm surge, huge waves crashing over the seawall and flooding the street with foaming seawater">Badai pesisir &amp; gelombang pasang</option>
+      <option value="monsoon storm, days-long heavy rain, overflowing drains and rivers, grey skies without pause">Badai musim hujan / monsoon</option>
+    </select>
+    </div>
+    <div id="skyFields" class="hidden">
+    <label for="skyCondition">Langit &amp; udara</label>
+    <select id="skyCondition">
+      <option value="clear blue sky with a few soft white cumulus clouds drifting slowly, crisp clean air, long visibility to the horizon">Langit biru cerah, awan putih lembut</option>
+      <option value="thin morning mist hanging low over the landscape, soft diffused light, layers of hills fading into pale blue distance">Kabut tipis pagi, lapisan bukit memudar</option>
+      <option value="fresh air just after rain has passed, washed-clean colors, droplets glistening on leaves, soft bright sky with breaking clouds">Segar sehabis hujan reda (tanpa badai)</option>
+      <option value="towering clouds with sunlight breaking through in soft natural rays over the landscape, no rain falling">Awan dramatis, sinar matahari menembus</option>
+      <option value="soft overcast sky, gentle even light, muted calm colors, quiet and peaceful atmosphere">Mendung lembut, cahaya rata dan tenang</option>
+      <option value="colorful twilight sky graded from deep orange to violet, first stars appearing, silhouetted horizon">Langit senja berwarna, bintang mulai muncul</option>
+      <option value="deep night sky full of stars and the milky way, moonlight washing the landscape in silver blue">Malam berbintang &amp; bima sakti</option>
+      <option value="golden warm haze in the air, low sun backlighting mist and dust, muted warm amber tones">Kabut keemasan kena cahaya matahari rendah</option>
+    </select>
+    </div>
+    <div class="grid2">
+      <div>
+        <label for="timeOfDay">Waktu</label>
+        <select id="timeOfDay">
+          <option value="blue hour just before dawn, deep blue-grey light, wet surfaces reflecting the first pale light, lamps still glowing">Subuh jam biru</option>
+          <option value="overcast morning, soft flat grey daylight, everything soaked and dripping, people starting their day in the storm">Pagi hari</option>
+          <option value="bright midday under thick storm clouds, harsh light breaking through in patches, rain glittering in the sunlight between gusts">Siang terik</option>
+          <option value="golden hour, warm low sunlight cutting under dark storm clouds, wet ground reflecting gold and orange light">Sore golden hour</option>
+          <option value="dramatic dusk, orange and purple light fading under black storm clouds on the horizon, first lamps turning on">Senja</option>
+          <option value="dark night lit only by street lamps, house lights and occasional lightning flashes, reflections everywhere on wet ground">Malam hari</option>
+          <option value="pitch-black midnight, power outage, only lightning, flashlights and vehicle headlights cutting the darkness">Tengah malam</option>
+        </select>
+      </div>
+      <div>
+        <label for="pov">Sudut kamera (POV)</label>
+        <select id="pov">
+          <option value="first-person POV walking slowly forward through the middle of the location, natural handheld sway, rain droplets hitting the lens">POV berjalan di tengah lokasi</option>
+          <option value="aerial POV from a drone flying slowly forward above the location, looking down at the storm moving across the landscape">POV dari atas (drone)</option>
+          <option value="first-person POV from inside a moving vehicle, windshield wipers sweeping heavy rain, dashboard faintly glowing, road unfolding ahead">POV dari dalam kendaraan</option>
+          <option value="static locked-off POV, camera completely still on a tripod, the storm and subjects moving through the frame">POV diam statis</option>
+          <option value="POV following the main subject from behind at walking distance, over-the-shoulder tracking, subject centered as the storm surrounds them">POV mengikuti subjek dari belakang</option>
+          <option value="low POV near the ground, camera almost touching the wet surface, rain splashing toward the lens, natural perspective">POV rendah dari tanah</option>
+          <option value="POV from inside a house looking out through a window, rain streaming down the glass, window frame visible at the edges, warm indoor light behind camera">POV dari jendela rumah</option>
+          <option value="raw handheld phone POV, slight shake, vertical framing, realistic amateur footage look">POV handheld HP — terasa nyata</option>
+          <option value="security CCTV angle from above, slightly grainy, wide distorted lens, fixed surveillance framing">POV sudut CCTV</option>
+        </select>
+      </div>
+    </div>
+    <div id="intensityWrap">
+    <label for="intensity">Intensitas badai</label>
+    <input type="range" id="intensity" min="0" max="4" step="1" value="3">
+    <div class="range-labels"><span>ringan</span><b id="intensityLabel">violent storm</b><span>ekstrem</span></div>
+    </div>
+  </section>
+
+  <!-- 3 SUBJEK -->
+  <section class="card">
+    <h2 id="sec3Title">3. Subjek &amp; gerakan <small>yang bergerak beneran di video</small></h2>
+    <div id="subjectWrap">
+    <label for="subject">Subjek utama</label>
+    <select id="subject">
+      <option value="a lone man in a soaked raincoat struggling to walk against the wind, holding his hood with one hand">Seorang pria berjas hujan melawan angin</option>
+      <option value="a motorbike rider in a yellow raincoat riding carefully through flooded street, water spraying from the wheels">Pengendara motor menerobos banjir</option>
+      <option value="fishermen rushing to pull their wooden boats ashore as waves grow bigger">Nelayan menarik perahu ke darat</option>
+      <option value="a small street food vendor pushing his cart and holding down its tarp roof in the rain">Pedagang kaki lima menahan terpal gerobaknya</option>
+      <option value="children running for shelter under a shop awning, laughing despite the storm">Anak-anak berlari mencari tempat berteduh</option>
+      <option value="no people, only the environment itself reacting to the storm — trees, water, roofs and power lines in motion">Tanpa orang — fokus lingkungan saja</option>
+      <option value="a weather reporter holding a microphone, rain jacket whipping in the wind, shouting over the storm">Reporter cuaca di lokasi badai</option>
+      <option value="an elderly farmer in a conical hat securing his harvest sacks and tying down a bamboo fence">Petani tua mengamankan hasil panen</option>
+      <option value="a group of neighbors working together to clear a fallen tree from the road in the pouring rain">Warga gotong royong menyingkirkan pohon tumbang</option>
+      <option value="a delivery courier on a motorbike with a big box, riding slowly through deep puddles, water up to the exhaust">Kurir paket menerobos genangan</option>
+      <option value="a mother holding a child under a shared umbrella, hurrying along a flooded sidewalk">Ibu dan anak berpayung berlari di trotoar banjir</option>
+      <option value="rescue team in orange gear guiding residents through waist-deep floodwater with a rope line">Tim SAR mengevakuasi warga di banjir</option>
+    </select>
+    </div>
+    <div id="sceneryFields" class="hidden">
+    <div class="grid2">
+      <div>
+        <label for="sceneryFocus">Fokus pemandangan</label>
+        <select id="sceneryFocus">
+          <option value="a clear foreground, midground and background with strong depth, leading lines drawing the eye to the horizon">Kedalaman berlapis — mata dituntun ke cakrawala</option>
+          <option value="flowing water as the hero element, a stream, river or waterfall catching the light">Air mengalir jadi bintang utama</option>
+          <option value="a calm water surface reflecting the sky and landscape with soft natural ripples">Permukaan air tenang memantulkan langit</option>
+          <option value="a single iconic tree or rock formation anchoring the composition">Satu pohon / batu ikonik jadi penambat komposisi</option>
+          <option value="wildflowers and tall grass in the near foreground, softly blurred, framing the view">Bunga liar &amp; rumput di foreground</option>
+          <option value="layers of mist between hills creating depth, each ridge paler than the one before">Lapisan kabut di antara bukit</option>
+          <option value="a winding path or river leading from the foreground deep into the scene">Jalan setapak / sungai berkelok masuk ke dalam frame</option>
+          <option value="birds in the far distance crossing the sky, small against the vast landscape">Burung jauh melintasi langit</option>
+          <option value="terraced fields or layered landforms with repeating patterns across the frame">Pola berulang sawah terasering / lapisan lahan</option>
+        </select>
+      </div>
+      <div>
+        <label for="sceneryMotion">Gerakan alam di video</label>
+        <select id="sceneryMotion">
+          <option value="clouds drifting slowly across the sky, their shadows gliding over the land below">Awan bergerak perlahan, bayangannya meluncur di tanah</option>
+          <option value="water flowing continuously, ripples, small rapids and sparkling reflections moving downstream">Air mengalir terus, riak &amp; pantulan berkilau</option>
+          <option value="gentle waves rolling in and retreating on the shore in a slow calming rhythm">Ombak datang-pergi dengan ritme menenangkan</option>
+          <option value="mist flowing like a slow river through the valley, curling around trees and ridges">Kabut mengalir seperti sungai pelan di lembah</option>
+          <option value="leaves, grass and treetops swaying softly in a light breeze">Daun &amp; rumput bergoyang lembut kena angin sepoi</option>
+          <option value="birds gliding across the sky in the distance, wings slow and unhurried">Burung meluncur santai melintasi langit</option>
+          <option value="light slowly changing as the sun moves, colors warming and shadows lengthening">Cahaya berubah perlahan, bayangan memanjang</option>
+          <option value="almost completely still, meditative calm, only the faintest movement in water and leaves">Hampir diam total — meditatif, gerakan sangat halus</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid2">
+      <div>
+        <label for="humanPresence">Kehadiran manusia</label>
+        <select id="humanPresence">
+          <option value="none">Tanpa orang sama sekali — pemandangan murni</option>
+          <option value="a single tiny human silhouette far in the distance, dwarfed by the vast landscape, no visible face or details">Siluet orang kecil jauh di kejauhan</option>
+          <option value="a small empty boat drifting far away on the water, no people visible">Perahu kecil kosong jauh di air</option>
+          <option value="distant houses or a far village with warm lights, but no visible people">Rumah / desa jauh, tanpa orang terlihat</option>
+        </select>
+      </div>
+      <div>
+        <label for="asmrSound">Suara ASMR alam 🎧</label>
+        <select id="asmrSound">
+          <option value="gentle stream water flowing over smooth stones, soft bubbling and trickling, occasional distant bird chirps, light breeze through leaves">💧 Gemericik sungai &amp; kicau burung jauh</option>
+          <option value="soft ocean waves washing onto sand in a slow rhythm, gentle foam hiss, distant seagulls, light sea breeze">🌊 Ombak lembut di pasir &amp; angin laut</option>
+          <option value="rain pattering softly on leaves and a tin roof far away, distant gentle thunder rumble, no voices">🌧️ Hujan lembut di daun &amp; atap</option>
+          <option value="morning forest ambience, layered birdsong near and far, leaves rustling, a small stream in the background">🐦 Kicau burung hutan pagi berlapis</option>
+          <option value="waterfall white noise at a comfortable distance, misty air, birds calling occasionally through the roar">💦 Deru air terjun dari kejauhan</option>
+          <option value="wind moving through tall grass and rice fields, soft rustling waves of sound, crickets beginning at dusk">🌾 Angin di rumput &amp; sawah, jangkrik senja</option>
+          <option value="night ambience, crickets and frogs in gentle chorus, a far-off owl, soft night breeze">🦉 Malam: jangkrik, katak &amp; burung hantu jauh</option>
+          <option value="crackling campfire beside calm water, soft water lapping, night insects, no voices, no music">🔥 Api unggun di tepi air tenang</option>
+          <option value="pure silence with only the faintest natural air tone, meditative stillness, no music, no voices">🤫 Hening nyaris total — meditatif</option>
+        </select>
+      </div>
+    </div>
+    <p class="hint" style="margin-top:8px">🎧 Suara ASMR ini masuk ke prompt video &amp; JSON sebagai arahan audio — buat model yang support audio (mis. Veo). Buat model tanpa audio, pakai daftar suaranya sebagai panduan cari / rekam ambience terpisah.</p>
+    </div>
+    <label for="actionCustom" id="actionLabel">Gerakan / aksi tambahan <small style="color:var(--muted)">(opsional)</small></label>
+    <input type="text" id="actionCustom" placeholder="Contoh: payung terbalik tertiup angin, lalu orangnya lari mengejar">
+    <div class="grid2">
+      <div>
+        <label for="duration">Durasi video</label>
+        <select id="duration"><option>5 seconds</option><option selected>8 seconds</option><option>10 seconds</option><option>15 seconds</option></select>
+      </div>
+      <div>
+        <label for="ratio">Rasio gambar</label>
+        <select id="ratio"><option selected>9:16 vertical</option><option>16:9 landscape</option><option>1:1 square</option><option>4:5 portrait</option></select>
+      </div>
+    </div>
+    <div class="grid2">
+      <div>
+        <label for="style">Gaya visual</label>
+        <select id="style">
+          <option value="photorealistic, shot on a real camera with a real lens, natural imperfect light and exposure, true-to-life colors, subtle sensor grain, authentic textures">Fotorealistik — kamera nyata</option>
+          <option value="documentary, real news-camera footage, true-to-life colors, natural exposure, slight grain, imperfect framing">Dokumenter berita nyata</option>
+          <option value="raw smartphone footage, slight grain, natural colors with no beauty filter, imperfect framing, found-footage feel">Footage HP mentah</option>
+          <option value="realistic cinema-camera, natural color science, soft highlight roll-off, subtle film grain, no stylized color grade, no CGI look">Kamera sinema realistis</option>
+        </select>
+      </div>
+      <div>
+        <label for="cameraStyle">Gaya kamera (camera style)</label>
+        <select id="cameraStyle">
+          <option value="handheld natural camera, subtle organic shake, shot like real documentary footage" selected>Handheld natural — sedikit goyang alami</option>
+          <option value="static tripod camera, completely locked-off, stable and steady framing">Static tripod — diam di tripod</option>
+          <option value="drone aerial camera, smooth high-altitude movement, sweeping over the landscape">Drone aerial — dari udara</option>
+          <option value="gimbal smooth camera, buttery stabilized movement, no shake at all">Gimbal smooth — halus stabil</option>
+          <option value="shaky cam, rough raw documentary shake, urgent and chaotic energy">Shaky cam — goyang kasar dokumenter</option>
+          <option value="slow dolly in toward the subject, then a gentle dolly out at the end">Dolly in / out</option>
+          <option value="tracking shot following the subject continuously, keeping them centered while moving">Tracking shot mengikuti subjek</option>
+          <option value="low angle camera near the ground looking up, natural upward perspective">Low angle dari tanah</option>
+          <option value="over-the-shoulder camera, behind the subject looking at what they face">Over-the-shoulder</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 REFERENSI -->
+  <section class="card">
+    <h2>4. Gambar referensi sebagai latar <small>baru</small></h2>
+    <p style="margin:0 0 12px;color:var(--ink2);font-size:14px">Upload satu gambar — pantai, kampung, jalan, apa pun — lalu gambar itu dipakai sebagai <b>latar / environment</b> di prompt. Cocok buat image-to-video dan model yang support reference image.</p>
+    <div class="drop" id="dropZone" role="button" tabindex="0" aria-label="Upload gambar referensi">
+      <strong>📷 Ketuk untuk pilih gambar referensi</strong>
+      <span>atau seret &amp; jatuhkan di sini • JPG / PNG / WEBP</span>
+      <input type="file" id="refFile" accept="image/*">
+    </div>
+    <div class="ref-preview" id="refPreview">
+      <img id="refImg" alt="Preview gambar referensi latar">
+      <div class="ref-meta">
+        <b id="refName">—</b>
+        <p id="refSize">—</p>
+        <button class="btn-small" id="removeRef" type="button">Hapus gambar</button>
+      </div>
+    </div>
+    <div class="grid2">
+      <div>
+        <label for="refMode">Cara pakai referensi</label>
+        <select id="refMode">
+          <option value="exact">Latar persis — ikuti gambar referensi</option>
+          <option value="inspiration">Inspirasi suasana — mirip, boleh berubah</option>
+          <option value="composition">Pertahankan komposisi &amp; sudut gambarnya</option>
+        </select>
+      </div>
+      <div>
+        <label for="refStrength">Kekuatan referensi: <span id="refStrengthVal">80%</span></label>
+        <input type="range" id="refStrength" min="10" max="100" step="5" value="80">
+      </div>
+    </div>
+    <label for="refNote">Deskripsi latar dari referensi <small style="color:var(--muted)">(tulis biar model makin paham)</small></label>
+    <input type="text" id="refNote" placeholder="Contoh: gang kampung pesisir, rumah kayu di kiri, laut di ujung gang">
+    <label class="check"><input type="checkbox" id="useRef" checked><span>Aktifkan referensi di prompt<small>Kalau ada gambar yang di-upload, instruksi latar referensi otomatis masuk ke prompt gambar, video, dan JSON.</small></span></label>
+  </section>
+
+  <!-- 5 NEGATIVE -->
+  <section class="card">
+    <h2>5. Sentuhan akhir</h2>
+    <div class="check" style="cursor:default;margin:0 0 6px"><span><b>🔒 Realisme &amp; anti-drift terkunci di semua hasil</b><small>Prompt gambar, video, JSON, dan variasi otomatis wajib terlihat seperti foto/video kamera asli di lokasi nyata — cahaya &amp; warna natural, tekstur autentik, ada ketidaksempurnaan kecil khas dunia nyata. Tanpa tampilan AI, CGI, kartun, ilustrasi, kulit plastik, HDR, atau warna oversaturated. Prompt video juga mengunci frame awal persis (adegan, komposisi, orang, pakaian, gear, cuaca, pencahayaan) dan hanya menganimasikan satu gerakan pelan beramplitudo kecil — anti morphing, warping, flicker, dan orang/objek muncul-hilang.</small></span></div>
+    <label for="mood">Mood tambahan</label>
+    <select id="mood">
+      <option value="tense and urgent, a sense of real danger but no gore">Tegang &amp; mendesak</option>
+      <option value="melancholic and quiet, lonely atmosphere despite the violent weather">Melankolis &amp; sepi</option>
+      <option value="awe-inspiring, showing the raw power of nature">Megah — kuasa alam</option>
+      <option value="warm human resilience, people helping each other in the storm">Hangat — manusia saling bantu</option>
+      <option value="eerie and unsettling, something feels wrong in the storm">Mencekam &amp; tidak nyaman</option>
+      <option value="hopeful, the storm beginning to pass, first light breaking through">Penuh harap — badai mulai reda</option>
+      <option value="chaotic and comedic, small everyday struggles against the wind, no one in real danger">Kacau tapi lucu — perjuangan sehari-hari</option>
+    </select>
+    <select id="moodScenery" class="hidden">
+      <option value="deeply calm and peaceful, a place to breathe slowly and rest the eyes">Tenang &amp; damai — tempat mengistirahatkan mata</option>
+      <option value="vast and awe-inspiring, humbling scale, the viewer feels small in a good way">Megah &amp; luas — terasa kecil di hadapan alam</option>
+      <option value="fresh and alive, morning energy, everything green, wet and growing">Segar &amp; hidup — energi pagi</option>
+      <option value="softly melancholic and nostalgic, like a remembered place from childhood">Melankolis lembut — seperti tempat kenangan</option>
+      <option value="warm and cozy, golden light, safe and sheltered feeling">Hangat &amp; nyaman — cahaya keemasan</option>
+      <option value="quietly mysterious, mist and soft light hiding what lies beyond">Misterius tenang — berkabut lembut</option>
+      <option value="bright and cheerful, natural true-to-life colors, joyful clear-day feeling">Cerah &amp; ceria — warna hidup</option>
+    </select>
+    <label for="negative">Negative prompt</label>
+    <input type="text" id="negative" value="blurry, low quality">
+    <p class="hint">Negative anti-AI (tampilan AI, CGI, kartun, ilustrasi, kulit plastik, HDR, oversaturated, terlalu sempurna, watermark, teks, logo) otomatis ditambahkan ke semua hasil — tidak bisa dimatikan.</p>
+  </section>
+
+  <div class="actions">
+    <button class="primary" id="btnGenerate" type="button">Buat prompt</button>
+    <button id="btnRandom" type="button">🎲 Acak</button>
+    <button id="btnVariations" type="button">Variasi ×5</button>
+  </div>
+
+  <!-- OUTPUT -->
+  <section class="card output" id="outputCard">
+    <h2>Hasil prompt</h2>
+    <div class="tabs" role="tablist">
+      <button data-tab="image" class="active" type="button">🖼️ Prompt Gambar</button>
+      <button data-tab="video" type="button">🎬 Prompt Video</button>
+      <button data-tab="json" type="button">{ } Prompt JSON</button>
+    </div>
+    <div class="outbox">
+      <p id="outText"></p>
+      <pre id="outPre" style="display:none"></pre>
+    </div>
+    <div class="copyrow">
+      <button class="copy-main" id="btnCopy" type="button">📋 Salin prompt ini</button>
+      <button class="copy-ghost" id="btnCopyAll" type="button">Salin semua (Gambar + Video + JSON)</button>
+      <button class="copy-ghost" id="btnDownload" type="button">⬇️ Unduh .txt</button>
+    </div>
+    <p class="hint" id="outHint">Prompt gambar &amp; video sengaja dibuat nyambung: pakai prompt gambar dulu untuk bikin frame awal, lalu prompt video untuk menggerakkannya.</p>
+  </section>
+
+  <section class="card variations" id="varCard">
+    <h2>5 variasi cepat</h2>
+    <p style="margin:0;color:var(--ink2);font-size:14px">Ketuk “Pakai variasi ini” untuk langsung memuatnya ke hasil prompt di atas.</p>
+    <div id="varList"></div>
+  </section>
+
+  <p class="foot">Hasil prompt ditulis dalam bahasa Inggris agar akurat di Veo, Kling, Runway, Pika, dan model AI lainnya. Gambar referensi tidak di-upload ke server mana pun — hanya dipakai di perangkat ini sebagai preview &amp; penanda di prompt.</p>
+</div>
+<div class="toast" id="toast">Tersalin!</div>
+
+<script>
+var LOCATIONS = {
+  coastal:{label:"Kampung pesisir dan pantai (#001–#020)", items:[
+    "fishing village lane beside the shore with wooden stilt houses, moored boats and laundry lines whipping in the wind",
+    "sandy beach with coconut palms bending hard toward a dark churning sea, fishing nets scattered on wet sand",
+    "narrow coastal alley between colorful fishermen houses, the ocean visible and roaring at the end of the lane",
+    "small harbor pier with wooden fishing boats slamming against the posts, seagulls struggling in the wind",
+    "beachfront food stalls with tarpaulin roofs flapping violently, plastic chairs toppled on wet sand",
+    "rocky shoreline with waves exploding against black rocks, spray flying high into the air",
+    "coastal village square with a small mosque, fishing boats pulled onto the sand, puddles everywhere",
+    "seawall promenade with waves washing over the concrete, street lamps flickering in sea spray",
+    "mangrove-lined shore of a fishing hamlet, roots exposed in muddy water, boats tied to leaning posts",
+    "beach road lined with palm trees and small warungs, sand and seawater blowing across the asphalt"
+  ]},
+  village:{label:"Kampung pedesaan (#021–#040)", items:[
+    "village square with a giant banyan tree, food stalls and a small pavilion, leaves swirling everywhere",
+    "rural village main road with wooden houses, bamboo fences and chickens running for shelter",
+    "village mosque yard with wet tiles, palm fronds falling, motorbikes parked under a leaking roof",
+    "dirt lane between village houses with banana trees thrashing and clotheslines snapping in the wind",
+    "village rice barn and buffalo shed at the edge of flooded fields, farmers rushing to cover the harvest",
+    "small village bridge over a swelling brown creek, children watching from under umbrellas",
+    "village schoolyard with a flagpole, flag whipping violently, puddles covering the ceremony field",
+    "cluster of stilt houses around a muddy village pond rising fast in the rain",
+    "village night watch post (pos ronda) with men huddled inside, rain hammering the tin roof",
+    "footpath past village gardens and cassava plots, mud flowing like a small river"
+  ]},
+  sawah:{label:"Tepi sawah (#041–#060)", items:[
+    "narrow dirt road between rice paddies with an irrigation canal overflowing beside it",
+    "flooded rice terraces on a hillside, water cascading from level to level like waterfalls",
+    "farmer hut (gubuk) in the middle of vast green rice fields under black storm clouds",
+    "rice paddy dike path with a farmer in a conical hat holding his hat against the wind",
+    "young rice seedlings bending in waves across flooded paddies, rain dimpling the water surface",
+    "harvest-ready golden rice field flattened in patches by violent wind and rain",
+    "irrigation canal gate with muddy water rushing through, bamboo bridge shaking above it",
+    "edge of rice fields beside a village road, scarecrow toppled, egrets fleeing the storm",
+    "paddy fields stretching to distant hills, lightning reflecting in the flooded plots"
+  ]},
+  forest:{label:"Hutan dan perkebunan (#061–#080)", items:[
+    "dirt road through dense tropical forest, rain hammering the canopy, a small wooden hut at the side",
+    "rubber plantation with rows of tapped trees, latex cups overflowing with rainwater",
+    "coffee plantation on a slope, red cherries glistening wet, mist rolling between the rows",
+    "palm oil plantation road, giant fronds crashing down onto the muddy track",
+    "bamboo grove beside a village path, stalks bending and creaking under powerful gusts",
+    "forest clearing with a loggers camp, tarps collapsing under pooled rainwater",
+    "jungle riverbank with giant ferns and dripping vines, river rising into the tree line",
+    "teak forest with straight tall trunks, leaves roaring like ocean waves in the wind",
+    "cacao plantation with pods hanging wet and heavy, fallen leaves rushing along drainage channels"
+  ]},
+  mountain:{label:"Pegunungan dan lembah (#081–#100)", items:[
+    "winding mountain road with mist, wet cliffs and small waterfalls pouring onto the asphalt",
+    "highland village with tin-roof houses under low black clouds rolling over the ridge",
+    "tea plantation hills under a storm, rows of bushes rippling like waves in the wind",
+    "deep green valley with a river swelling fast between steep slopes shrouded in fog",
+    "mountain pass with landslide debris and rocks scattered across the wet road",
+    "volcano slope village with ash-grey soil, rain carving small channels down the paths",
+    "pine forest on a mountain ridge, trees swaying in unison, fog streaming between trunks",
+    "terraced hillside village above a cloud-filled valley, roofs glistening wet",
+    "mountain waterfall swollen into a roaring brown torrent, spray filling the air"
+  ]},
+  river:{label:"Tepi sungai dan danau (#101–#120)", items:[
+    "riverbank village with houses on stilts, brown river rising toward the floorboards",
+    "wide lake shore with fishing platforms (keramba) rocking hard, waves rolling to the pier",
+    "stone embankment along a city river, water lapping over the walkway, lamps reflecting",
+    "small wooden dock on a lake, boats knocking together, rain stippling the grey water",
+    "river bend with bamboo rafts tied to trees, current carrying branches and foam fast",
+    "lakeside food stalls and picnic shelters, tarps flapping, waves splashing the shore road",
+    "floodplain beside a big river, houses half surrounded by slow rising water",
+    "waterfall pool at a river source, water churning milky brown after heavy rain upstream",
+    "ferry crossing point on a wide river, small ferry straining against its rope in the current"
+  ]},
+  harbor:{label:"Pelabuhan dan dermaga (#121–#140)", items:[
+    "commercial port with cranes silhouetted against black clouds, containers stacked and glistening wet",
+    "wooden pier of a fishing harbor, boats slamming the posts, ropes straining and creaking",
+    "ferry terminal dock flooding as waves wash over the concrete, passengers huddled inside",
+    "lighthouse on a rocky point, beam rotating through rain and sea spray",
+    "fish auction hall at the harbor, wet concrete shining, crates stacked under dripping roofs",
+    "open sea shot from a boat deck, huge swells rising, rain streaking horizontally",
+    "harbor breakwater with waves exploding over the rocks, warning sign shaking",
+    "row of anchored cargo ships in a grey bay, rain blurring their lights",
+    "small boat harbor at dusk, masts swaying, halyards clanking in the wind"
+  ]},
+  market:{label:"Pasar tradisional (#141–#160)", items:[
+    "traditional wet market with tarps collapsing under pooled rainwater, vendors rushing to cover their goods",
+    "market alley with vegetable stalls, plastic sheets held down with stones, water rushing through drains",
+    "old town market street with heritage shophouses, awnings flapping, shoppers running with baskets",
+    "night market alley, string lights swinging wildly, steam rising from food stalls in the rain",
+    "floating market with small boats rocking hard, sellers holding their roofs down",
+    "fish market at dawn, ice melting into puddles, fishermen unloading in the downpour",
+    "flower market with colorful tarps dripping, petals scattered across the wet pavement",
+    "spice market interior, sacks covered in plastic, rain leaking through the old roof in streams",
+    "village morning market on an open field turning to mud, motorbikes slipping past stalls"
+  ]},
+  villageroad:{label:"Jalan desa dan gang kampung (#161–#180)", items:[
+    "narrow village alley (gang) between concrete houses, rain pouring from rooftops like waterfalls",
+    "paved village road with potholes full of water, motorbikes splashing through slowly",
+    "kampung lane with colorful houses, banners and pennants whipping, kids peeking from doorways",
+    "village road under a canopy of mango trees, fallen fruit and branches littering the wet asphalt",
+    "alley beside a small river (kali) in a dense kampung, water rising to the alley edge",
+    "main street of a small town village, shops with rolling doors half closed against the storm",
+    "unpaved red-earth village road turning into a mud stream, footprints and tire tracks filling with water",
+    "kampung intersection with a small warung kopi, men sheltering and watching the rain",
+    "stepped alley climbing a hillside kampung, rain cascading down the steps like a waterfall"
+  ]},
+  urban:{label:"Kota dan perkampungan padat (#181–#200)", items:[
+    "flooded city street with motorbikes, cars and glowing shop signs reflected in brown floodwater",
+    "downtown intersection with traffic lights swaying, umbrellas turning inside out, billboards shaking",
+    "dense urban kampung with tangled power lines, narrow lanes flooding fast",
+    "city bus stop with people huddled under a leaking shelter, buses splashing through deep puddles",
+    "elevated train track above a soaked avenue, city lights blurred through heavy rain",
+    "shopping street with glass storefronts streaming with rain, people running between awnings",
+    "apartment block courtyard with laundry flying, rain hammering the parking area",
+    "underpass filling with water, cars turning back, warning lights flashing",
+    "rooftop view over a dense city neighborhood, thousands of wet roofs under black clouds",
+    "office district sidewalk, workers with briefcases sprinting through ankle-deep water"
+  ]},
+  padang:{label:"Padang dan perbukitan (#201–#220)", items:[
+    "open grassland savanna with a lone tree bending in the wind, storm clouds rolling over hills",
+    "rolling green hills with a dirt track, grass rippling in waves under violent gusts",
+    "dry highland plateau with scattered rocks, dust turning to mud in sudden rain",
+    "hillside meadow with grazing cattle huddled together, rain sweeping across in sheets",
+    "windy hilltop with a small shelter and a flagpole, flag tearing in the gale",
+    "valley floor grassland with a seasonal stream bursting into a muddy torrent",
+    "barren hills with erosion gullies filling with rushing brown water",
+    "open field at the edge of a village, kites and tarps flying loose in the storm"
+  ]},
+  mangrove:{label:"Hutan bakau dan rawa (#221–#240)", items:[
+    "mangrove forest boardwalk with roots in rising brackish water, leaves roaring in the wind",
+    "swamp village on stilts above black water, rain dimpling the surface endlessly",
+    "peat swamp canal with dark water overflowing into the forest floor",
+    "mangrove shoreline with mudflats flooding, crabs and debris washed by the surge",
+    "reed-filled swamp with a narrow wooden bridge, reeds flattened by wind and rain",
+    "fish pond (tambak) area between mangroves, dikes leaking, nets straining in the current",
+    "swampy river mouth with nipa palms thrashing, brown water meeting the grey sea",
+    "boardwalk through dense mangroves, canopy dripping, water rising between the roots"
+  ]}
+};
+var INTENSITY=[
+  {id:"light storm", en:"light storm, steady drizzle, gentle wind, wet surfaces shining"},
+  {id:"moderate storm", en:"moderate storm, heavy rain, noticeable wind pushing trees and signs"},
+  {id:"heavy storm", en:"heavy storm, intense rain, strong wind, visibility reduced, water flowing fast on the ground"},
+  {id:"violent storm", en:"violent storm, extreme rain, howling wind bending trees, objects shaking, dangerous conditions"},
+  {id:"extreme storm", en:"extreme catastrophic storm, destructive winds, flash flooding, debris in the air, total chaos"}
+];
+var SCENERY_LOCATIONS = {
+  pantai:{label:"Pantai & laut tenang", items:[
+    {label:"Pantai pasir putih, laut turquoise tenang", value:"a natural white-sand beach with footprints and scattered shells with calm turquoise sea, gentle foam lines on the shore, coconut palms leaning over the sand"},
+    {label:"Teluk kecil di antara tebing hijau", value:"a quiet hidden cove between green cliffs, calm emerald water with small natural ripples, soft waves curling onto smooth sand"},
+    {label:"Pantai berbatu saat air surut, kolam alami", value:"a rocky shore at low tide with clear tide pools reflecting the sky, dark wet rocks and gentle surf beyond"},
+    {label:"Dermaga kayu tua menjorok ke laut tenang", value:"an old wooden pier reaching into a calm sea, small fishing boats bobbing gently, horizon wide and peaceful"},
+    {label:"Pulau kecil hijau di tengah laut biru", value:"a small lush green island surrounded by deep blue sea, white sand ring, clouds reflected on calm water"},
+    {label:"Muara sungai bertemu laut, pasir keemasan", value:"a river mouth meeting the sea, golden sand banks, shallow clear water braiding toward gentle waves"}
+  ]},
+  gunung:{label:"Gunung, lembah & perbukitan", items:[
+    {label:"Lembah hijau di bawah gunung berkabut", value:"a lush green valley beneath a misty mountain, terraced slopes and a river winding through the valley floor"},
+    {label:"Punggungan bukit berlapis sejauh mata memandang", value:"layered mountain ridges fading into blue distance, morning mist in every valley between them"},
+    {label:"Danau kawah biru di puncak gunung", value:"a natural blue crater lake at a mountain summit, mineral-colored shores, clouds drifting below the rim"},
+    {label:"Padang rumput alpine dengan bunga liar", value:"an alpine meadow covered in wildflowers beneath rocky peaks, a clear stream crossing the grass"},
+    {label:"Tebing dan ngarai sungai di pegunungan", value:"a deep green mountain gorge with a turquoise river far below, cliffs covered in forest"},
+    {label:"Perbukitan teh hijau bergelombang", value:"rolling tea plantation hills in every shade of green, neat rows curving over the slopes, soft mist above"}
+  ]},
+  sawah:{label:"Sawah & pedesaan", items:[
+    {label:"Sawah terasering hijau bertingkat", value:"emerald terraced rice fields stepping down a hillside, water-filled plots mirroring the sky"},
+    {label:"Sawah luas dengan gubuk kecil & pohon kelapa", value:"vast green rice fields with a small farmer hut and coconut palms, irrigation canal reflecting the sky"},
+    {label:"Sawah menguning siap panen", value:"golden rice fields ready for harvest stretching to distant hills, warm light on ripe grain"},
+    {label:"Jalan tanah di antara sawah & saluran irigasi", value:"a dirt path between rice paddies beside a clear irrigation canal, egrets standing in shallow water"},
+    {label:"Kebun sayur bertingkat di lereng desa", value:"terraced vegetable gardens on a village slope, neat green rows, mist over the valley below"},
+    {label:"Sawah berkabut pagi dengan siluet pohon", value:"rice fields in soft morning fog, palm silhouettes and a flooded plot reflecting pale light with small ripples"}
+  ]},
+  hutan:{label:"Hutan & pepohonan rindang", items:[
+    {label:"Hutan tropis lebat, sinar menembus kanopi", value:"dense tropical rainforest with sunbeams cutting through the canopy, ferns and giant leaves in layered green"},
+    {label:"Hutan pinus berkabut di pegunungan", value:"a misty pine forest on a mountain slope, straight trunks fading into fog, soft light between trees"},
+    {label:"Rumpun bambu raksasa, cahaya hijau lembut", value:"a giant bamboo grove with tall green stalks arching overhead, dappled light on a quiet path"},
+    {label:"Pohon beringin raksasa di padang terbuka", value:"a majestic giant banyan tree alone in open grassland, vast canopy and hanging roots, long shadows"},
+    {label:"Hutan bakau tenang di air payau jernih", value:"a calm mangrove forest standing in clear brackish water, roots reflected on the calm rippled surface"},
+    {label:"Jalan setapak hutan menuju cahaya", value:"a narrow forest trail leading toward bright light between tall trees, moss, ferns and fallen leaves"}
+  ]},
+  sungai:{label:"Sungai, danau & air terjun", items:[
+    {label:"Air terjun bertingkat di tengah hutan", value:"a tiered waterfall cascading through lush jungle into a clear emerald pool, mist rising in soft light"},
+    {label:"Danau pegunungan tenang", value:"a calm mountain lake reflecting peaks and sky with gentle natural ripples, pine forest along the shore"},
+    {label:"Sungai jernih mengalir di antara batu besar", value:"a crystal-clear river flowing between smooth boulders, small rapids and deep green pools"},
+    {label:"Danau luas dengan perahu kecil jauh", value:"a wide calm lake with a tiny boat far away, layered hills on the far shore, calm water with gentle ripples"},
+    {label:"Mata air biru jernih di tengah pepohonan", value:"a natural blue spring pool surrounded by trees, clear water showing the sandy bottom"},
+    {label:"Sungai berkelok membelah lembah hijau", value:"a winding river meandering through a green valley, sandbanks and forest on both sides"}
+  ]},
+  padang:{label:"Padang rumput & savana", items:[
+    {label:"Savana luas dengan pohon akasia tunggal", value:"a vast golden savanna with a single acacia tree, tall grass rippling, huge sky above"},
+    {label:"Padang rumput hijau bergelombang", value:"rolling green grassland hills under a wide sky, a lone dirt track curving over the ridge"},
+    {label:"Padang bunga liar sejauh mata memandang", value:"a wildflower meadow stretching to the horizon, patches of yellow, white and violet in green grass"},
+    {label:"Bukit kapur putih & padang kering", value:"white limestone hills above dry grassland, sculpted rock formations in warm light"},
+    {label:"Padang rumput tepi tebing menghadap laut", value:"a grassy clifftop meadow overlooking the ocean, wildflowers at the edge, sea far below"}
+  ]},
+  kampung:{label:"Kampung & desa asri (dari jauh)", items:[
+    {label:"Desa kecil di lembah hijau dari kejauhan", value:"a small village nestled in a green valley seen from afar, rooftops among trees, fields around it, no visible people"},
+    {label:"Kampung nelayan warna-warni di tepi teluk", value:"a colorful fishing village along a calm bay seen from across the water, boats resting on still water, no visible people"},
+    {label:"Rumah panggung kayu di tepi danau tenang", value:"wooden stilt houses at the edge of a calm lake, reflections in still water, soft evening light, no visible people"},
+    {label:"Desa pegunungan di atas lautan awan", value:"a mountain village above a sea of clouds at dawn, rooftops emerging from white mist, no visible people"},
+    {label:"Jembatan gantung kecil membelah lembah hijau", value:"a small suspension bridge crossing a green valley above a river, forest on both sides, no visible people"}
+  ]},
+  langit:{label:"Langit, awan & cakrawala", items:[
+    {label:"Lautan awan dari puncak gunung", value:"a sea of clouds below a mountain summit at dawn, peaks rising like islands, golden light on cloud tops"},
+    {label:"Langit senja di atas cakrawala sawah", value:"a vast sunset sky over flat rice-field horizon, layered orange, pink and violet clouds reflected in flooded plots"},
+    {label:"Bima sakti di atas danau & pegunungan", value:"the milky way arching over a still mountain lake, stars reflected in the water, silhouetted peaks"},
+    {label:"Awan cumulus raksasa di atas padang hijau", value:"towering white cumulus clouds over green plains, cloud shadows drifting across the land"},
+    {label:"Bulan purnama naik di atas laut tenang", value:"a full moon rising over a calm sea, a silver path of moonlight across gentle water"}
+  ]}
+};
+var TIME_OPTIONS = {
+  storm:[
+    ["blue hour just before dawn, deep blue-grey light, wet surfaces reflecting the first pale light, lamps still glowing","Subuh jam biru"],
+    ["overcast morning, soft flat grey daylight, everything soaked and dripping, people starting their day in the storm","Pagi hari"],
+    ["bright midday under thick storm clouds, harsh light breaking through in patches, rain glittering in the sunlight between gusts","Siang terik"],
+    ["golden hour, warm low sunlight cutting under dark storm clouds, wet ground reflecting gold and orange light","Sore golden hour"],
+    ["dramatic dusk, orange and purple light fading under black storm clouds on the horizon, first lamps turning on","Senja"],
+    ["dark night lit only by street lamps, house lights and occasional lightning flashes, reflections everywhere on wet ground","Malam hari"],
+    ["pitch-black midnight, power outage, only lightning, flashlights and vehicle headlights cutting the darkness","Tengah malam"]
+  ],
+  scenery:[
+    ["blue hour just before dawn, soft blue and pale pink light, mist resting on the landscape, everything quiet","Subuh jam biru — tenang"],
+    ["early morning golden light, long soft shadows, dew sparkling, fresh clean colors","Pagi emas — embun berkilau"],
+    ["bright clear morning, blue sky, natural greens, clean natural light","Pagi cerah jernih"],
+    ["midday under a clear blue sky, bright even sunlight, natural true-to-life colors, white clouds","Siang biru jernih"],
+    ["warm late afternoon, honey-colored light raking across the landscape, long shadows","Sore hangat"],
+    ["golden hour, low warm sun, muted warm amber tones, soft haze in the air","Golden hour"],
+    ["dusk with a colorful graded sky, orange melting into violet, first stars, silhouetted land","Senja berwarna"],
+    ["night under a starry sky and soft moonlight, silver-blue landscape, peaceful darkness","Malam berbintang"],
+    ["full moon night, bright moonlight path, deep blue shadows, calm and luminous","Malam bulan purnama"]
+  ]
+};
+var POV_OPTIONS = {
+  storm:[
+    ["first-person POV walking slowly forward through the middle of the location, natural handheld sway, rain droplets hitting the lens","POV berjalan di tengah lokasi"],
+    ["aerial POV from a drone flying slowly forward above the location, looking down at the storm moving across the landscape","POV dari atas (drone)"],
+    ["first-person POV from inside a moving vehicle, windshield wipers sweeping heavy rain, dashboard faintly glowing, road unfolding ahead","POV dari dalam kendaraan"],
+    ["static locked-off POV, camera completely still on a tripod, the storm and subjects moving through the frame","POV diam statis"],
+    ["POV following the main subject from behind at walking distance, over-the-shoulder tracking, subject centered as the storm surrounds them","POV mengikuti subjek dari belakang"],
+    ["low POV near the ground, camera almost touching the wet surface, rain splashing toward the lens, natural perspective","POV rendah dari tanah"],
+    ["POV from inside a house looking out through a window, rain streaming down the glass, window frame visible at the edges, warm indoor light behind camera","POV dari jendela rumah"],
+    ["raw handheld phone POV, slight shake, vertical framing, realistic amateur footage look","POV handheld HP — terasa nyata"],
+    ["security CCTV angle from above, slightly grainy, wide distorted lens, fixed surveillance framing","POV sudut CCTV"]
+  ],
+  scenery:[
+    ["slow forward POV gliding gently through the landscape at walking pace, smooth and unhurried, as if floating through the scenery","POV meluncur perlahan menyusuri pemandangan"],
+    ["aerial drone POV flying slowly forward above the landscape, revealing the scenery in layers below","POV drone terbang maju di atas pemandangan"],
+    ["static locked-off POV on a tripod, completely still frame, only nature moving inside it, meditative composition","POV diam statis — hanya alam yang bergerak"],
+    ["low POV among grass and wildflowers in the foreground, soft blurred flowers framing the vast view beyond","POV rendah di antara rumput & bunga"],
+    ["elevated POV from a hill or cliff edge looking out over the whole valley and horizon","POV dari bukit / tebing memandang lembah"],
+    ["POV following the flow of water downstream, gliding just above the surface","POV mengikuti aliran air"],
+    ["slow drone rise and reveal, camera ascending gently as the full landscape opens up","POV drone naik perlahan — reveal pemandangan"],
+    ["gentle handheld phone POV, natural slight sway, vertical framing, like a real person quietly enjoying the view","POV handheld HP santai — terasa nyata"],
+    ["POV from a terrace or window looking out at the scenery, frame edges softly visible, cozy sheltered feeling","POV dari teras / jendela memandang keluar"]
+  ]
+};
+var mode="storm";
+var refState={has:false,name:"",size:""};
+var currentTab="image";
+var outputs={image:"",video:"",json:""};
+
+function $(id){return document.getElementById(id)}
+function locData(){return mode==="scenery"?SCENERY_LOCATIONS:LOCATIONS}
+function fillLocations(){
+  var cat=$("locCat"); cat.innerHTML="";
+  var data=locData();
+  Object.keys(data).forEach(function(k){var o=document.createElement("option");o.value=k;o.textContent=data[k].label;cat.appendChild(o)});
+  fillDetails();
+}
+function fillDetails(){
+  var d=$("locDetail"); d.innerHTML="";
+  locData()[$("locCat").value].items.forEach(function(t){
+    var o=document.createElement("option");
+    if(typeof t==="string"){o.value=t;o.textContent=t.length>62?t.slice(0,62)+"…":t;o.title=t}
+    else{o.value=t.value;o.textContent=t.label;o.title=t.value}
+    d.appendChild(o)});
+}
+function fillOptions(sel,pairs){
+  var idx=sel.selectedIndex; sel.innerHTML="";
+  pairs.forEach(function(p){var o=document.createElement("option");o.value=p[0];o.textContent=p[1];sel.appendChild(o)});
+  sel.selectedIndex=Math.min(Math.max(idx,0),pairs.length-1);
+}
+function fillTimePov(){
+  fillOptions($("timeOfDay"),TIME_OPTIONS[mode]);
+  fillOptions($("pov"),POV_OPTIONS[mode]);
+}
+function fmtSize(b){if(!b)return"";if(b<1024)return b+" B";if(b<1048576)return (b/1024).toFixed(1)+" KB";return (b/1048576).toFixed(2)+" MB"}
+function intensity(){return INTENSITY[parseInt($("intensity").value,10)]}
+function refClause(mode){
+  if(!$("useRef").checked) return "";
+  if(!refState.has && !$("refNote").value.trim()) return "";
+  var strength=$("refStrength").value;
+  var note=$("refNote").value.trim();
+  var base="";
+  if(mode==="exact") base="Use the uploaded reference image as the exact background environment and location — match its place, architecture, colors and layout faithfully";
+  else if(mode==="inspiration") base="Use the uploaded reference image as inspiration for the background environment — keep its mood, place type and color palette, but the scene may evolve naturally";
+  else base="Use the uploaded reference image as the background and preserve its exact composition, framing and camera angle";
+  var s=base+" (reference strength "+strength+"%)";
+  if(note) s+=". Background details from reference: "+note;
+  if(refState.has) s+=". Reference file: "+refState.name;
+  return s+(mode==="scenery"?". The scenery, light and natural motion are layered into that referenced background":". The storm, subject and motion are layered into that referenced background");
+}
+function getState(){
+  return {
+    mode:mode,
+    sky:$("skyCondition").value,
+    focus:$("sceneryFocus").value,
+    motion:$("sceneryMotion").value,
+    human:$("humanPresence").value,
+    asmr:$("asmrSound").value,
+    asmrLabel:$("asmrSound").options[$("asmrSound").selectedIndex].textContent,
+    location:$("locDetail").value,
+    locationExtra:$("locCustom").value.trim(),
+    storm:$("stormType").value,
+    time:$("timeOfDay").value,
+    pov:$("pov").value,
+    intensity:intensity(),
+    subject:$("subject").value,
+    action:$("actionCustom").value.trim(),
+    duration:$("duration").value,
+    ratio:$("ratio").value,
+    style:$("style").value,
+    camera:$("cameraStyle").value,
+    mood:mode==="scenery"?$("moodScenery").value:$("mood").value,
+    negative:$("negative").value.trim(),
+    ref:refClause($("refMode").value),
+    refMode:$("refMode").value,
+    refStrength:parseInt($("refStrength").value,10),
+    refNote:$("refNote").value.trim(),
+    refFile:refState.has?refState.name:null,
+    useRef:$("useRef").checked
+  };
+}
+var REALISM="the result must be indistinguishable from a real photograph or video actually recorded on location with a real camera — it must NOT look AI-generated. Natural imperfect light and exposure, true-to-life muted colors with no HDR and no oversaturation, authentic real-world textures, proportions and physics, subtle camera sensor grain, slight lens imperfections, believable depth of field, and ordinary mundane details with small imperfections (uneven ground, dust, worn surfaces, imperfect framing) so it feels captured, not rendered. If people appear: real human anatomy, natural skin texture with pores, no plastic or waxy skin, correct hands and fingers, no uncanny faces. No cartoon, no anime, no CGI or 3D-render look, no illustration, no painting, no digital-art polish, no flawless or overly clean surfaces, no perfect symmetry";
+var REALISM_NEGATIVE="AI-generated look, CGI, 3D render, digital art, illustration, painting, cartoon, anime, plastic skin, waxy skin, over-smoothed skin, uncanny face, deformed hands, extra fingers, HDR look, oversaturated colors, over-sharpened, flawless surfaces, perfect symmetry, overly clean and polished, stock-photo perfection, fake bokeh, watermark, text, logo";
+var REALISM_REQUIREMENTS=["indistinguishable from a real photo/video recorded on location with a real camera","must not look AI-generated","natural imperfect light, exposure and framing","true-to-life muted colors, no HDR, no oversaturation","authentic textures, proportions and physics, subtle sensor grain","ordinary mundane details and small real-world imperfections","no CGI, cartoon, anime, illustration or digital-art polish"];
+function negativeWithRealism(st){var base=(st.negative||"").trim();return base?base+", "+REALISM_NEGATIVE:REALISM_NEGATIVE}
+var ANTI_DRIFT_NEGATIVE="morphing, face morphing, body morphing, warping, geometry warping, melting shapes, bending buildings, bending poles, flicker, temporal flicker, frame-to-frame inconsistency, identity change, clothing change, gear change, color shifting, lighting change, exposure change, weather change, camera drift, reframing, zoom in, zoom out, pan, tilt, camera roll, orbit, scene change, background rearrangement, people appearing, people disappearing, objects appearing, objects disappearing, extra people, duplicate subject, vanishing limbs, extra limbs, extra hands, extra feet, detached hands, detached feet, floating, sliding feet, broken ground contact, interpenetration, subject growing, subject shrinking, scale change, teleporting, sudden movement, fast motion, multiple actions, new action starting";
+var ANTI_DRIFT_REQUIREMENTS=["animate the provided start frame only — do not re-imagine or rebuild the scene","preserve the start frame exactly: scene, composition, framing, people, clothing, gear, weather and lighting","animate only one slow, small-amplitude movement at constant speed","anatomy and contact lock: same people, bodies, hands, feet, clothing, gear and physical contact points throughout","geometry lock: buildings, trees, poles, vehicles, shoreline and horizon keep the same shape, size, position and perspective","temporal consistency: no morphing, warping, flicker, or people/objects appearing or disappearing","camera locked to the start-frame position, angle, focal length and framing — no pan, tilt, zoom, dolly, tracking or reframing","end frame keeps the same composition as the start frame, with only slight progress of the single movement"];
+function videoNegative(st){return (st.mode==="scenery"?sceneryNegative(st):negativeWithRealism(st))+", "+ANTI_DRIFT_NEGATIVE}
+function humanClause(st){
+  if(st.human==="none") return "Pure landscape scenery only — absolutely no people, no person, no human figure, no face, no crowd";
+  return "Human presence: "+st.human;
+}
+function sceneryNegative(st){
+  var extra="storm, heavy rain, disaster, flood, destruction, city traffic, buildings in the foreground";
+  if(st.human==="none") extra+=", people, person, human figure, face, crowd";
+  return negativeWithRealism(st)+", "+extra;
+}
+function buildImageScenery(st){
+  var parts=[];
+  parts.push("A "+st.style.split(",")[0]+" landscape scenery photograph of "+st.location+(st.locationExtra?(", "+st.locationExtra):""));
+  parts.push("Sky and air: "+st.sky);
+  parts.push(st.time);
+  parts.push("Focus: "+st.focus);
+  if(st.action) parts.push("Extra detail: "+st.action);
+  parts.push(humanClause(st)+". No storm, no disaster — calm, comfortable scenery that rests the eyes");
+  parts.push("Mood: "+st.mood);
+  if(st.ref) parts.push(st.ref);
+  parts.push("Style: "+st.style+". Realism (mandatory): "+REALISM);
+  parts.push("Camera style: "+st.camera);
+  parts.push("Composition: "+st.ratio+", shot as "+st.pov.split(",")[0]);
+  parts.push("Start-frame clarity (this image will be animated): one clear, stable, readable moment with distinct silhouettes and unambiguous shapes, foreground, midground, background and horizon clearly separated, no overlapping or merged forms, so the frame can be animated without anything changing identity, shape or position");
+  parts.push("Natural detail exactly as a real camera would capture it, authentic textures, believable colors, gentle light, no text, no watermark");
+  parts.push("Avoid: "+sceneryNegative(st));
+  return parts.join(". ")+".";
+}
+function buildVideoScenery(st){
+  var parts=[];
+  parts.push("Animate the provided start frame into a "+st.duration+" calming landscape scenery video, "+st.ratio+". Animate that exact frame only — do not re-imagine, rebuild or replace the scene");
+  parts.push("START-FRAME LOCK (mandatory): preserve the start frame exactly for the whole clip — the same scene ("+st.location+(st.locationExtra?(", "+st.locationExtra):"")+"), the same composition, framing, horizon and layering, the same sky and air ("+st.sky+"), the same time, lighting, colors and exposure ("+st.time+"), and the same focus ("+st.focus+"). Nothing is added, removed, moved or redesigned");
+  if(st.ref) parts.push(st.ref);
+  parts.push("ONE MOVEMENT ONLY: animate only this single slow, small-amplitude natural movement, at a constant gentle speed from start to end, with no acceleration, no direction change and no second movement starting: "+st.motion+(st.action?(". The extra detail already visible in the start frame ("+st.action+") stays exactly as it is and does not become a new action"):"")+". Everything else in the frame stays still and unchanged");
+  parts.push(humanClause(st)+". No storm, no heavy rain, no disaster — pure peaceful scenery. If any distant figure, boat or house is visible in the start frame, it keeps the exact same count, size, position and appearance, never approaches the camera, and nothing new appears");
+  parts.push("GEOMETRY LOCK: the horizon, shoreline, waterline, trees, rocks, terraces, buildings and every other shape keep the exact same form, size, position, spacing and perspective as the start frame. Straight lines stay straight; nothing bends, warps, melts, grows, shrinks or rearranges. Reflections stay attached to the water surface exactly as in the start frame");
+  parts.push("TEMPORAL CONSISTENCY: smooth frame-to-frame continuity with no morphing, no warping, no flicker, no color or lighting shift, and no people or objects appearing or disappearing. The end frame has the same composition as the start frame, with only slight progress of the single movement");
+  parts.push("CAMERA LOCK: camera locked to the start-frame position, angle, focal length and framing for the entire clip — no pan, no tilt, no zoom, no dolly, no tracking, no orbit, no reframing, no camera drift");
+  parts.push("Mood: "+st.mood);
+  parts.push("Look: "+st.style+". Realism (mandatory): "+REALISM+", photorealistic natural motion, realistic water and light physics");
+  parts.push("Audio — ASMR nature soundscape, soothing for the ears, no music, no voices, no narration: "+st.asmr+". Natural stereo ambience, soft and detailed, relaxing ASMR quality");
+  parts.push("Avoid: "+videoNegative(st));
+  return parts.join(". ")+".";
+}
+function buildImage(st){
+  if(st.mode==="scenery") return buildImageScenery(st);
+  var parts=[];
+  parts.push("A "+st.style.split(",")[0]+" still image of "+st.location+(st.locationExtra?(", "+st.locationExtra):""));
+  parts.push(st.storm);
+  parts.push(st.time);
+  parts.push("Atmosphere: "+st.intensity.en);
+  parts.push("Subject: "+st.subject+(st.action?(" — "+st.action):""));
+  parts.push("Mood: "+st.mood);
+  if(st.ref) parts.push(st.ref);
+  parts.push("Style: "+st.style+". Realism (mandatory): "+REALISM);
+  parts.push("Camera style: "+st.camera);
+  parts.push("Composition: "+st.ratio+", shot as "+st.pov.split(",")[0]);
+  parts.push("Start-frame clarity (this image will be animated): one clear, stable, readable moment — the subject fully inside the frame with head, hands, feet and gear unobstructed and clearly separated from the background, distinct silhouettes, no overlapping or ambiguous limbs, no merged shapes, so the frame can be animated without anything changing identity, clothing, shape or position");
+  parts.push("Natural detail exactly as a real camera would capture it, realistic water, wet textures, natural storm light, no text, no watermark");
+  parts.push("Avoid: "+negativeWithRealism(st));
+  return parts.join(". ")+".";
+}
+function buildVideo(st){
+  if(st.mode==="scenery") return buildVideoScenery(st);
+  var parts=[];
+  parts.push("Animate the provided start frame into a "+st.duration+" video, "+st.ratio+". Animate that exact frame only — do not re-imagine, rebuild or replace the scene");
+  parts.push("START-FRAME LOCK (mandatory): preserve the start frame exactly for the whole clip — the same scene ("+st.location+(st.locationExtra?(", "+st.locationExtra):"")+"), the same composition and framing, the same people with the same faces, bodies, clothing and gear, the same weather ("+st.storm+"; intensity: "+st.intensity.en+"), and the same time, lighting, colors and exposure ("+st.time+"). Nothing is added, removed, moved or redesigned");
+  if(st.ref) parts.push(st.ref);
+  parts.push("ONE MOVEMENT ONLY: animate only this single slow, small-amplitude movement, continuing the action already implied in the start frame at a constant gentle speed, with no acceleration, no direction change, no second action starting, and the subject staying in the same part of the frame at the same scale, never entering or leaving the frame: "+st.subject+(st.action?(" — "+st.action):"")+". The weather already present in the start frame continues only as subtle, steady micro-motion at the exact same intensity and direction (rain angle, wind direction and water level unchanged); everything else stays still and unchanged");
+  parts.push("ANATOMY AND CONTACT LOCK: the exact same number of people throughout, with the same identity, face, body proportions, clothing, gear and colors. Correct anatomy at all times — same head, arms, hands, fingers, legs and feet, all firmly attached, nothing appearing, disappearing or duplicating. Every contact visible in the start frame stays physically consistent: feet keep believable contact with the ground or floodwater, hands keep their grip on whatever they hold, wheels stay on the ground — no floating, no sliding, no interpenetration");
+  parts.push("GEOMETRY LOCK: buildings, roofs, trees, poles, power lines, boats, vehicles, shoreline and horizon keep the exact same shape, size, position, spacing and perspective as the start frame. Straight lines stay straight; nothing bends, warps, melts, grows, shrinks or rearranges, and the background never shifts behind the subject");
+  parts.push("TEMPORAL CONSISTENCY: smooth frame-to-frame continuity with no morphing, no warping, no flicker, no identity, clothing, color, lighting or weather change, and no people or objects appearing or disappearing. The end frame has the same composition as the start frame, with only slight progress of the single movement");
+  parts.push("CAMERA LOCK: camera locked to the start-frame position, angle, focal length and framing for the entire clip — no pan, no tilt, no zoom, no dolly, no tracking, no orbit, no reframing, no camera drift");
+  parts.push("Mood: "+st.mood);
+  parts.push("Look: "+st.style+". Realism (mandatory): "+REALISM+", photorealistic motion, realistic physics");
+  parts.push("Audio mood (if supported): howling wind, heavy rain, distant thunder");
+  parts.push("Avoid: "+videoNegative(st));
+  return parts.join(". ")+".";
+}
+function buildJSON(st){
+  if(st.mode==="scenery"){
+    var sobj={
+      prompt_type:"landscape_scenery_video",
+      version:"1.0",
+      scene:{
+        location:st.location,
+        location_extra:st.locationExtra||null,
+        background_reference: st.useRef?{
+          enabled:true, mode:st.refMode, strength_percent:st.refStrength,
+          file:st.refFile, description:st.refNote||null, instruction:st.ref||null
+        }:{enabled:false},
+        focus:st.focus,
+        human_presence:st.human,
+        extra_detail:st.action||null
+      },
+      atmosphere:{ sky:st.sky, time_of_day:st.time, mood:st.mood },
+      cinematography:{ pov:st.pov, camera_movement:st.camera, camera_style:st.camera, realism:REALISM, aspect_ratio:st.ratio, duration:st.duration, style:st.style },
+      realism_requirements:REALISM_REQUIREMENTS,
+      anti_drift_requirements:ANTI_DRIFT_REQUIREMENTS,
+      motion_requirements:["animate the start frame only, preserving scene, composition, sky, lighting and focus exactly","only one slow, small-amplitude natural movement at constant speed: "+st.motion,"geometry lock and temporal consistency — no morphing, warping, flicker, or anything appearing/disappearing","camera locked to the start-frame framing","no storm, no disaster"],
+      audio_asmr:{
+        type:"nature_ambience_asmr",
+        description:st.asmr,
+        label_id:st.asmrLabel,
+        rules:["soothing ASMR nature soundscape","no music","no voices or narration","natural stereo ambience, soft and detailed"]
+      },
+      negative_prompt:videoNegative(st),
+      image_prompt:buildImage(st),
+      video_prompt:buildVideo(st)
+    };
+    return JSON.stringify(sobj,null,2);
+  }
+  var obj={
+    prompt_type:"storm_video",
+    version:"1.0",
+    scene:{
+      location:st.location,
+      location_extra:st.locationExtra||null,
+      background_reference: st.useRef?{
+        enabled:true,
+        mode:st.refMode,
+        strength_percent:st.refStrength,
+        file:st.refFile,
+        description:st.refNote||null,
+        instruction:st.ref||null
+      }:{enabled:false},
+      subject:st.subject,
+      extra_action:st.action||null
+    },
+    weather:{ storm:st.storm, intensity_id:st.intensity.id, intensity:st.intensity.en },
+    cinematography:{ pov:st.pov, camera_movement:st.camera, camera_style:st.camera, realism:REALISM, time_of_day:st.time, aspect_ratio:st.ratio, duration:st.duration, style:st.style },
+    mood:st.mood,
+    realism_requirements:REALISM_REQUIREMENTS,
+    anti_drift_requirements:ANTI_DRIFT_REQUIREMENTS,
+    motion_requirements:["animate the start frame only, preserving scene, composition, people, clothing, gear, weather and lighting exactly","only one slow, small-amplitude movement at constant speed, continuing the action already in the start frame","anatomy and contact lock, geometry lock, temporal consistency — no morphing, warping, flicker, or people/objects appearing/disappearing","camera locked to the start-frame framing","weather continues only as subtle steady micro-motion at unchanged intensity and direction"],
+    negative_prompt:videoNegative(st),
+    image_prompt:buildImage(st),
+    video_prompt:buildVideo(st)
+  };
+  return JSON.stringify(obj,null,2);
+}
+function generate(st,scroll){
+  st=st||getState();
+  outputs.image=buildImage(st);
+  outputs.video=buildVideo(st);
+  outputs.json=buildJSON(st);
+  renderOutput();
+  $("outputCard").classList.add("show");
+  if(scroll!==false) $("outputCard").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function renderOutput(){
+  if(currentTab==="json"){ $("outText").style.display="none"; $("outPre").style.display="block"; $("outPre").textContent=outputs.json; }
+  else{ $("outPre").style.display="none"; $("outText").style.display="block"; $("outText").textContent=currentTab==="image"?outputs.image:outputs.video; }
+  $("outHint").textContent = currentTab==="json" ? "Format JSON ini siap ditempel ke workflow API, ComfyUI, atau tool yang butuh prompt terstruktur — termasuk anti_drift_requirements untuk mengunci frame awal." : (currentTab==="video" ? (mode==="scenery" ? "Prompt video anti-drift: frame awal dikunci persis (adegan, komposisi, langit, cahaya), hanya satu gerakan alam pelan beramplitudo kecil yang dianimasikan, kamera terkunci — plus arahan audio ASMR alam (tanpa musik, tanpa suara orang)." : "Prompt video anti-drift: frame awal dikunci persis (adegan, komposisi, orang, pakaian, gear, cuaca, cahaya), hanya satu gerakan pelan beramplitudo kecil yang dianimasikan, dengan kunci anatomi/kontak, geometri, dan konsistensi temporal.") : "Pakai prompt gambar ini untuk bikin frame awal yang jelas dan stabil, lalu lanjutkan dengan prompt video agar hasilnya nyambung dan tidak drift. Realisme anti-AI sudah terkunci di dalamnya.");
+}
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(function(){t.classList.remove("show")},2200)}
+function copyText(txt,msg){
+  function done(){toast(msg||"Tersalin!")}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done).catch(function(){fallback()})}else fallback();
+  function fallback(){var ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done()}catch(e){toast("Gagal menyalin — salin manual ya")}document.body.removeChild(ta)}
+}
+function randomPick(sel){var o=sel.options;sel.selectedIndex=Math.floor(Math.random()*o.length)}
+function doRandom(){
+  randomPick($("locCat")); fillDetails(); randomPick($("locDetail")); randomPick($("timeOfDay")); randomPick($("pov")); randomPick($("style")); randomPick($("cameraStyle"));
+  if(mode==="scenery"){
+    randomPick($("skyCondition")); randomPick($("sceneryFocus")); randomPick($("sceneryMotion")); randomPick($("asmrSound")); randomPick($("moodScenery"));
+    $("humanPresence").selectedIndex=0;
+  }else{
+    randomPick($("stormType")); randomPick($("subject")); randomPick($("mood"));
+    $("intensity").value=Math.floor(Math.random()*5); updateIntensity();
+  }
+  generate(); toast(mode==="scenery"?"🎲 Pemandangan acak dibuat!":"🎲 Kombinasi acak dibuat!");
+}
+function doVariations(){
+  var list=$("varList"); list.innerHTML="";
+  for(var i=0;i<5;i++){
+    (function(n){
+      var st=getState();
+      // vary
+      var data=locData(); var cats=Object.keys(data); var ck=cats[Math.floor(Math.random()*cats.length)];
+      var item=data[ck].items[Math.floor(Math.random()*data[ck].items.length)];
+      st.location=typeof item==="string"?item:item.value;
+      var times=$("timeOfDay").options; st.time=times[Math.floor(Math.random()*times.length)].value;
+      var povs=$("pov").options; st.pov=povs[Math.floor(Math.random()*povs.length)].value;
+      var title;
+      if(mode==="scenery"){
+        var skies=$("skyCondition").options; st.sky=skies[Math.floor(Math.random()*skies.length)].value;
+        var motions=$("sceneryMotion").options; st.motion=motions[Math.floor(Math.random()*motions.length)].value;
+        var asmrs=$("asmrSound").options; var ai=Math.floor(Math.random()*asmrs.length); st.asmr=asmrs[ai].value; st.asmrLabel=asmrs[ai].textContent;
+        title=data[ck].label+" • "+st.asmrLabel;
+      }else{
+        st.intensity=INTENSITY[Math.floor(Math.random()*INTENSITY.length)];
+        title=st.intensity.id;
+      }
+      var div=document.createElement("div"); div.className="var-item";
+      div.innerHTML="<b>Variasi "+(n+1)+" — </b><p></p>";
+      div.querySelector("b").textContent="Variasi "+(n+1)+" — "+title;
+      div.querySelector("p").textContent=buildVideo(st);
+      var b=document.createElement("button"); b.className="btn-small"; b.type="button"; b.textContent="Pakai variasi ini";
+      b.addEventListener("click",function(){generate(st);toast("Variasi "+(n+1)+" dipakai")});
+      div.appendChild(b); list.appendChild(div);
+    })(i);
+  }
+  $("varCard").classList.add("show");
+  $("varCard").scrollIntoView({behavior:"smooth"});
+}
+function updateIntensity(){$("intensityLabel").textContent=intensity().id}
+function handleFile(file){
+  if(!file||!file.type.startsWith("image/")){toast("Pilih file gambar ya (JPG/PNG/WEBP)");return}
+  refState.has=true; refState.name=file.name; refState.size=file.size;
+  $("refImg").src=URL.createObjectURL(file);
+  $("refName").textContent=file.name;
+  $("refSize").textContent=fmtSize(file.size)+" • siap dipakai sebagai latar";
+  $("refPreview").classList.add("show");
+  $("useRef").checked=true;
+  toast("🖼️ Gambar referensi ditambahkan sebagai latar");
+}
+function setMode(m){
+  if(mode===m) return;
+  mode=m;
+  var scenery=m==="scenery";
+  $("modeStorm").classList.toggle("active",!scenery);
+  $("modeScenery").classList.toggle("active",scenery);
+  $("modeStorm").setAttribute("aria-pressed",String(!scenery));
+  $("modeScenery").setAttribute("aria-pressed",String(scenery));
+  $("stormFields").classList.toggle("hidden",scenery);
+  $("skyFields").classList.toggle("hidden",!scenery);
+  $("intensityWrap").classList.toggle("hidden",scenery);
+  $("subjectWrap").classList.toggle("hidden",scenery);
+  $("sceneryFields").classList.toggle("hidden",!scenery);
+  $("mood").classList.toggle("hidden",scenery);
+  $("moodScenery").classList.toggle("hidden",!scenery);
+  $("sec2Title").textContent=scenery?"2. Langit, cahaya & suasana":"2. Cuaca dan suasana";
+  $("sec3Title").innerHTML=scenery?"3. Fokus, gerakan alam & ASMR <small>yang bergerak hanya alamnya</small>":"3. Subjek &amp; gerakan <small>yang bergerak beneran di video</small>";
+  $("actionLabel").innerHTML=scenery?"Detail tambahan pemandangan <small style=\"color:var(--muted)\">(opsional)</small>":"Gerakan / aksi tambahan <small style=\"color:var(--muted)\">(opsional)</small>";
+  $("actionCustom").placeholder=scenery?"Contoh: ada perahu kecil jauh, bunga kuning di foreground":"Contoh: payung terbalik tertiup angin, lalu orangnya lari mengejar";
+  $("varCard").classList.remove("show");
+  fillLocations(); fillTimePov();
+  generate(null,false);
+  toast(scenery?"🏞️ Mode Pemandangan Saja — lengkap dengan ASMR alam 🎧":"🌩️ Mode Badai");
+}
+// events
+$("modeStorm").addEventListener("click",function(){setMode("storm")});
+$("modeScenery").addEventListener("click",function(){setMode("scenery")});
+$("locCat").addEventListener("change",fillDetails);
+$("intensity").addEventListener("input",updateIntensity);
+$("refStrength").addEventListener("input",function(){$("refStrengthVal").textContent=$("refStrength").value+"%"});
+$("btnGenerate").addEventListener("click",function(){generate()});
+$("btnRandom").addEventListener("click",doRandom);
+$("btnVariations").addEventListener("click",function(){doVariations()});
+document.querySelectorAll(".tabs button").forEach(function(b){b.addEventListener("click",function(){document.querySelectorAll(".tabs button").forEach(function(x){x.classList.remove("active")});b.classList.add("active");currentTab=b.dataset.tab;renderOutput()})});
+$("btnCopy").addEventListener("click",function(){copyText(currentTab==="image"?outputs.image:currentTab==="video"?outputs.video:outputs.json,"Tersalin: prompt "+currentTab.toUpperCase())});
+$("btnCopyAll").addEventListener("click",function(){copyText("=== PROMPT GAMBAR ===\n"+outputs.image+"\n\n=== PROMPT VIDEO ===\n"+outputs.video+"\n\n=== PROMPT JSON ===\n"+outputs.json,"Semua prompt tersalin!")});
+$("btnDownload").addEventListener("click",function(){
+  var blob=new Blob(["PROMPT GAMBAR\n"+outputs.image+"\n\nPROMPT VIDEO\n"+outputs.video+"\n\nPROMPT JSON\n"+outputs.json],{type:"text/plain"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=mode==="scenery"?"prompt-pemandangan-asmr.txt":"prompt-badai.txt";a.click();toast("File prompt diunduh");
+});
+var dz=$("dropZone"), fi=$("refFile");
+dz.addEventListener("click",function(){fi.click()});
+dz.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();fi.click()}});
+fi.addEventListener("change",function(){handleFile(fi.files[0])});
+["dragover","dragenter"].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.add("over")})});
+["dragleave","drop"].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.remove("over")})});
+dz.addEventListener("drop",function(e){var f=e.dataTransfer.files[0];handleFile(f)});
+$("removeRef").addEventListener("click",function(){refState={has:false,name:"",size:""};$("refPreview").classList.remove("show");fi.value="";toast("Gambar referensi dihapus")});
+
+fillLocations(); fillTimePov(); updateIntensity(); generate(null,false);
+window.scrollTo(0,0);
+</script>
+</body>
+</html>

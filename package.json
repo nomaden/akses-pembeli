@@ -1,0 +1,1 @@
+{"description":"Sistem akses per-pembeli untuk Studio Prompt Badai + Sky Ladder Studio. Link unik per pembeli, diverifikasi server-side, revoke per-token.","engines":{"node":">=18"},"name":"akses-pembeli","private":true,"scripts":{"sync-apps":"bash scripts/sync-apps.sh","test":"node test/run.js"},"version":"1.0.0"}
