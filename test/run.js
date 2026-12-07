@@ -155,6 +155,35 @@ function check(name, cond, extra = '') {
   const saved2 = await store.getByOrder('ORD-1002');
   check('produk terdeteksi Sky dari nama', saved2 && saved2.product === 'sky');
 
+  console.log('== 7b. Webhook: bentuk ASLI lynk.id 2026-12-07 (items[].title + refId) ==');
+  // Bentuk nyata dari Webhook History lynk.id, 07 Des 2026 20:51 WIB.
+  // Sebelum perbaikan, extractor tidak mengenali key "title" dan "refId"
+  // sehingga product=null -> webhook jawab missing_email_or_product dan
+  // tidak ada token yang dibuat (tes beli Rp1.000, REF 9a0fecda...).
+  const payloadReal = {
+    event: 'payment.received',
+    data: {
+      message_action: 'SUCCESS', message_code: '0',
+      message_data: {
+        createdAt: '2026-12-07T20:51:06',
+        customer: { email: 'banana.prompting1@gmail.com', name: '', phone: '' },
+        items: [{ title: 'Studio Prompt Badai', price: 1000, qty: 1 }],
+        refId: '9a0fecdaa74743901d1d6fd783b59de6',
+        totals: { customerPay: 1007, grandTotal: 1000 },
+      },
+    },
+  };
+  const sigReal = crypto.createHmac('sha256', 'test-merchant-key').update(JSON.stringify(payloadReal)).digest('hex');
+  r = await call(webhook, {
+    method: 'POST', url: '/api/webhook/lynk',
+    headers: { 'content-type': 'application/json', 'x-lynk-signature': sigReal },
+    body: JSON.stringify(payloadReal),
+  });
+  const wReal = JSON.parse(r.body);
+  check('payload asli lynk.id -> token dibuat', wReal.ok === true && wReal.created === true, r.body);
+  const savedReal = await store.getByOrder('9a0fecdaa74743901d1d6fd783b59de6');
+  check('produk terdeteksi Badai + orderId refId tersimpan', savedReal && savedReal.product === 'badai' && savedReal.email === 'banana.prompting1@gmail.com');
+
   console.log('== 8. Webhook: tanda tangan salah -> 401, tanpa token ==');
   r = await call(webhook, {
     method: 'POST', url: '/api/webhook/lynk',
