@@ -290,6 +290,24 @@ function check(name, cond, extra = '') {
   });
   check('timestamp.body via header tak biasa -> token dibuat', r.statusCode === 200 && JSON.parse(r.body).created === true, r.body);
 
+  console.log('== 13. Webhook: header x-lynk-signature-v2 (temuan 2026-12-08) ==');
+  // lynk.id ternyata mengirim DUA tanda tangan: x-lynk-signature (v1, HMAC
+  // atas raw body — TIDAK cocok dengan Merchant Key yang terpasang) dan
+  // x-lynk-signature-v2 ("sha256=" + HMAC atas "{timestamp}.{raw body}",
+  // timestamp di x-lynk-timestamp). Sebelum perbaikan ini, kode tidak pernah
+  // memeriksa header v2 sama sekali, jadi skema timestamp.body tidak pernah
+  // teruji terhadap nilai yang benar.
+  const payloadV2 = { orderId: 'ORD-1017', email: 'v2@example.com', product: 'Studio Prompt Badai', amount: 20000 };
+  const sigV1wrong = '0'.repeat(64);
+  const sigV2 = `sha256=${crypto.createHmac('sha256', 'test-merchant-key').update(`${tsNow}.${JSON.stringify(payloadV2)}`).digest('hex')}`;
+  r = await call(webhook, {
+    method: 'POST', url: '/api/webhook/lynk',
+    headers: { 'content-type': 'application/json', 'x-lynk-signature': sigV1wrong, 'x-lynk-signature-v2': sigV2, 'x-lynk-timestamp': tsNow },
+    body: JSON.stringify(payloadV2),
+  });
+  const wV2 = JSON.parse(r.body);
+  check('v1 salah + v2 benar -> token dibuat via v2', r.statusCode === 200 && wV2.ok === true && wV2.created === true, r.body);
+
   console.log(`\nHASIL: ${pass} lolos, ${fail} gagal`);
   process.exit(fail ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });
