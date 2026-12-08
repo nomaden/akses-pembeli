@@ -129,6 +129,30 @@ function check(name, cond, extra = '') {
   const saved = await store.getByOrder('ORD-1001');
   check('token tersimpan dengan order_id', saved && saved.email === 'citra@example.com' && saved.product === 'badai');
 
+  console.log('== 5b. Webhook: email tulis jumlah yang dibayar, bukan harga list ==');
+  mailCalls.length = 0;
+  const payloadPaid = {
+    event: 'payment.success',
+    data: {
+      order_id: 'ORD-1005',
+      customer_name: 'Eka',
+      customer_email: 'eka@example.com',
+      product_name: 'Studio Prompt Badai',
+      total_amount: 100,
+    },
+  };
+  const sigPaid = crypto.createHmac('sha256', 'test-merchant-key').update(JSON.stringify(payloadPaid)).digest('hex');
+  r = await call(webhook, {
+    method: 'POST', url: '/api/webhook/lynk',
+    headers: { 'content-type': 'application/json', 'x-lynk-signature': sigPaid },
+    body: JSON.stringify(payloadPaid),
+  });
+  const wPaid = JSON.parse(r.body);
+  check('webhook tes Rp100 -> token + email terkirim', wPaid.ok === true && wPaid.created === true && wPaid.emailSent === true, r.body);
+  check('email tulis (Rp100) jumlah dibayar, bukan harga list', mailCalls.length === 1 && mailCalls[0].body.html.includes('(Rp100)'), (mailCalls[0] || {}).body ? mailCalls[0].body.html.slice(0, 300) : 'tidak ada email');
+  const savedPaid = await store.getByOrder('ORD-1005');
+  check('jumlah dibayar tersimpan di record', savedPaid && savedPaid.amount === 100);
+
   console.log('== 6. Webhook: order sama dikirim 2x -> tidak duplikat ==');
   mailCalls.length = 0;
   r = await call(webhook, {
@@ -188,10 +212,10 @@ function check(name, cond, extra = '') {
   r = await call(webhook, {
     method: 'POST', url: '/api/webhook/lynk',
     headers: { 'content-type': 'application/json', 'x-lynk-signature': '0'.repeat(64) },
-    body: JSON.stringify({ order_id: 'ORD-1003', customer_email: 'x@example.com', product_name: 'Studio Prompt Badai' }),
+    body: JSON.stringify({ order_id: 'ORD-1004', customer_email: 'x@example.com', product_name: 'Studio Prompt Badai' }),
   });
   check('signature salah -> 401', r.statusCode === 401, `dapat ${r.statusCode}`);
-  check('tidak ada token untuk ORD-1003', (await store.getByOrder('ORD-1003')) === null);
+  check('tidak ada token untuk ORD-1004', (await store.getByOrder('ORD-1004')) === null);
 
   console.log('== 9. Webhook: ping Test URL -> 200 tanpa token ==');
   r = await call(webhook, {

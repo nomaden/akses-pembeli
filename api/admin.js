@@ -55,7 +55,7 @@ code{word-break:break-all}.ok{color:#15803d}.no{color:#b91c1c}
 <div class="card"><h2 style="margin-top:0">Terbitkan link baru</h2>
 <label>Email pembeli</label><input id="email" type="email" placeholder="pembeli@email.com">
 <label>Produk</label><select id="product">
-<option value="badai">Studio Prompt Badai — Rp20.000</option>
+<option value="badai">Studio Prompt Badai — Rp15.000</option>
 <option value="sky">Sky Ladder Studio — Rp23.000</option>
 </select>
 <button onclick="issue()">Buat link</button>
@@ -192,7 +192,7 @@ module.exports = async (req, res) => {
       const link = buildLink(baseUrl(req), rec.product, rec.token);
       const mail = await sendAccessEmail({
         to: rec.email, name: '', productName: getProduct(rec.product).name,
-        link, price: getProduct(rec.product).price,
+        link, price: rec.amount != null ? rec.amount : getProduct(rec.product).price,
       });
       if (mail.ok) {
         rec.emailSent = true;

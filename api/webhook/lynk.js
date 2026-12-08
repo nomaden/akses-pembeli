@@ -93,12 +93,23 @@ module.exports = async (req, res) => {
     const link = buildLink(baseUrl(req), order.product, record.token);
 
     // 5. Kirim email (jangan gagalkan webhook kalau email gagal).
+    // Harga di email = jumlah yang benar-benar dibayar pembeli
+    // (total_amount/grandTotal dari payload); kalau payload tidak
+    // membawa jumlah, pakai harga katalog produk. Jumlah ini disimpan
+    // di record supaya kirim-ulang dari admin pakai angka yang sama.
+    const product = getProduct(order.product);
+    const paidAmount = order.total != null ? order.total
+      : (order.grandTotal != null ? Number(String(order.grandTotal).replace(/[^0-9]/g, '')) || null : null);
+    const emailPrice = paidAmount != null ? paidAmount : product.price;
+    if (record.amount == null && paidAmount != null) {
+      record.amount = paidAmount;
+      await getStore().saveToken(record);
+    }
     let mail = { ok: false, skipped: true };
     if (created) {
-      const product = getProduct(order.product);
       mail = await sendAccessEmail({
         to: order.email, name: order.name, productName: product.name,
-        link, price: product.price,
+        link, price: emailPrice,
       });
       if (mail.ok) {
         record.emailSent = true;
