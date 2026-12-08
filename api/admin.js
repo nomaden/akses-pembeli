@@ -94,14 +94,30 @@ async function load(){
   const el = document.getElementById('list');
   if(!d.ok){ el.textContent = 'Gagal memuat.'; return; }
   if(!d.tokens.length){ el.textContent = 'Belum ada akses diterbitkan.'; return; }
+  const NAMES = {badai:'Studio Prompt Badai', sky:'Sky Ladder Studio'};
   el.innerHTML = '<table><tr><th>Email / Produk</th><th>Dibuat</th><th>Status</th><th>Aksi</th></tr>' +
-    d.tokens.map(t => '<tr><td>'+t.email+'<br><b>'+t.product+'</b><br><code>'+t.token.slice(0,12)+'…</code></td><td>'+
-    new Date(t.createdAt).toLocaleString('id-ID')+'</td><td>'+
-    (t.revoked ? '<span class="no">DICABUT</span>' : '<span class="ok">AKTIF</span>') + '<br>' +
-    (t.emailSent ? 'email terkirim' : 'email belum terkirim') + '</td><td>'+
-    (t.revoked ? '' : '<button class="ghost" onclick="resend(\\''+t.token+'\\')">Kirim ulang</button> ') +
-    (t.revoked ? '' : '<button class="ghost" onclick="revoke(\\''+t.token+'\\')">Cabut</button>') +
-    '</td></tr>').join('') + '</table>';
+    d.tokens.map(t => {
+      const link = location.origin + '/' + t.product + '?k=' + t.token;
+      const msg = 'Halo! Ini link akses ' + (NAMES[t.product]||t.product) + ' kamu: ' + link + ' Ketuk linknya, aplikasinya langsung kebuka di browser, nggak perlu install. Link ini khusus buat kamu, jangan dibagikan ya. — Aitheria Digital';
+      const wa = (t.phone ? 'https://wa.me/' + t.phone : 'https://wa.me/') + '?text=' + encodeURIComponent(msg);
+      return '<tr><td>'+t.email+'<br><b>'+(NAMES[t.product]||t.product)+'</b>' +
+      (t.phone ? '<br>WA: +' + t.phone : '<br><span class="no">tanpa nomor WA</span>') +
+      '<br><code>'+t.token.slice(0,12)+'…</code></td><td>'+
+      new Date(t.createdAt).toLocaleString('id-ID')+'</td><td>'+
+      (t.revoked ? '<span class="no">DICABUT</span>' : '<span class="ok">AKTIF</span>') + '<br>' +
+      (t.emailSent ? 'email terkirim' : 'email belum terkirim') + '</td><td>'+
+      (t.revoked ? '' : '<button class="ghost" onclick="copyLink(\\''+t.token+'\\',\\''+t.product+'\\')">Salin link</button> ') +
+      (t.revoked ? '' : '<button class="ghost" onclick="window.open(\\''+wa+'\\',\\'_blank\\')">Kirim WA</button> ') +
+      (t.revoked ? '' : '<button class="ghost" onclick="resend(\\''+t.token+'\\')">Kirim ulang</button> ') +
+      (t.revoked ? '' : '<button class="ghost" onclick="revoke(\\''+t.token+'\\')">Cabut</button>') +
+      '</td></tr>';
+    }).join('') + '</table>';
+}
+function copyLink(token, product){
+  const link = location.origin + '/' + product + '?k=' + token;
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(link).then(()=>alert('Link disalin.')).catch(()=>prompt('Salin link:', link));
+  } else prompt('Salin link:', link);
 }
 load();
 </script></div></body></html>`;
@@ -184,6 +200,7 @@ module.exports = async (req, res) => {
         ok: true,
         tokens: tokens.map((t) => ({
           token: t.token, email: t.email, product: t.product, orderId: t.orderId,
+          phone: t.phone || null,
           createdAt: t.createdAt, revoked: t.revoked, emailSent: t.emailSent, source: t.source,
         })),
       });

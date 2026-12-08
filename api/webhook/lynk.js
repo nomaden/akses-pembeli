@@ -12,7 +12,7 @@
 //      gagal (link tetap bisa dikirim ulang dari /admin).
 const { readRawBody, verifySignature, extractOrder, looksLikeTestPing } = require('../../lib/lynk');
 const { getProduct } = require('../../lib/products');
-const { issueToken, buildLink } = require('../../lib/tokens');
+const { issueToken, buildLink, normPhone } = require('../../lib/tokens');
 const { sendAccessEmail } = require('../../lib/mail');
 const { getStore } = require('../../lib/store');
 
@@ -80,7 +80,15 @@ module.exports = async (req, res) => {
     // 4. Idempotensi per order_id.
     const { record, created } = await issueToken({
       email: order.email, product: order.product, orderId: order.orderId, source: 'webhook',
+      phone: order.phone || null,
     });
+    // Nomor HP pembeli disimpan di record agar panel admin bisa kirim link
+    // lewat WhatsApp. Record lama (dibuat sebelum field phone ada) ikut
+    // dilengkapi kalau order yang sama masuk lagi (resend/replay).
+    if (!record.phone && order.phone) {
+      record.phone = normPhone(order.phone);
+      if (record.phone) await getStore().saveToken(record);
+    }
     record.signature = sig.status === 'verified' ? 'verified' : 'none';
     const link = buildLink(baseUrl(req), order.product, record.token);
 

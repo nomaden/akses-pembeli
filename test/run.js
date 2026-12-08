@@ -348,6 +348,112 @@ function check(name, cond, extra = '') {
   });
   check('formula resmi + v2 HMAC salah -> tetap lolos via formula', r.statusCode === 200 && JSON.parse(r.body).created === true, r.body);
 
+  console.log('== 15. Email akses via Gmail SMTP (tanpa Resend, tanpa domain) ==');
+  // Server SMTP palsu di localhost (plain, tanpa TLS) yang mencatat perintah
+  // dan isi DATA — membuktikan klien SMTP di lib/mail.js bicara SMTP yang
+  // benar: EHLO, AUTH LOGIN, MAIL/RCPT, DATA berisi link akses.
+  const netMod = require('net');
+  const { sendAccessEmail } = require('../lib/mail');
+  let capturedData = '';
+  const smtpServer = netMod.createServer((sock) => {
+    let dataMode = false;
+    let dataBuf = '';
+    let buf = '';
+    sock.write('220 fake-smtp ESMTP\r\n');
+    sock.on('data', (chunk) => {
+      buf += chunk.toString('utf8');
+      let idx;
+      while ((idx = buf.indexOf('\r\n')) !== -1) {
+        const line = buf.slice(0, idx);
+        buf = buf.slice(idx + 2);
+        if (dataMode) {
+          if (line === '.') {
+            dataMode = false;
+            capturedData = dataBuf;
+            dataBuf = '';
+            sock.write('250 OK queued\r\n');
+          } else {
+            dataBuf += `${line}\r\n`;
+          }
+          continue;
+        }
+        if (/^EHLO/i.test(line)) sock.write('250-fake-smtp\r\n250 AUTH LOGIN\r\n');
+        else if (/^AUTH LOGIN/i.test(line)) sock.write('334 VXNlcm5hbWU6\r\n');
+        else if (line === Buffer.from('bos@gmail.test').toString('base64')) sock.write('334 UGFzc3dvcmQ6\r\n');
+        else if (line === Buffer.from('apppassword16').toString('base64')) sock.write('235 OK\r\n');
+        else if (/^MAIL FROM/i.test(line)) sock.write('250 OK\r\n');
+        else if (/^RCPT TO/i.test(line)) sock.write('250 OK\r\n');
+        else if (/^DATA/i.test(line)) { dataMode = true; sock.write('354 End data\r\n'); }
+        else if (/^QUIT/i.test(line)) sock.write('221 Bye\r\n');
+        else sock.write('250 OK\r\n');
+      }
+    });
+  });
+  await new Promise((res2) => smtpServer.listen(0, '127.0.0.1', res2));
+  const smtpPort = smtpServer.address().port;
+  process.env.GMAIL_USER = 'bos@gmail.test';
+  process.env.GMAIL_APP_PASSWORD = 'apppassword16';
+  process.env.GMAIL_SMTP_HOST = '127.0.0.1';
+  process.env.GMAIL_SMTP_PORT = String(smtpPort);
+  process.env.GMAIL_SMTP_SECURE = '0';
+  const gmailRes = await sendAccessEmail({
+    to: 'pembeli@example.com', name: 'Pembeli', productName: 'Studio Prompt Badai',
+    link: 'https://akses.example.com/badai?k=token-gmail-test', price: 20000,
+  });
+  check('Gmail SMTP -> ok, provider gmail', gmailRes.ok === true && gmailRes.provider === 'gmail', JSON.stringify(gmailRes));
+  check('isi email Gmail berisi link akses', capturedData.includes('/badai?k=token-gmail-test') && capturedData.includes('pembeli@example.com'));
+  check('isi email Gmail berisi subjek + nama produk', capturedData.includes('Akses Studio Prompt Badai kamu sudah aktif'));
+  delete process.env.GMAIL_USER;
+  delete process.env.GMAIL_APP_PASSWORD;
+  delete process.env.GMAIL_SMTP_HOST;
+  delete process.env.GMAIL_SMTP_PORT;
+  delete process.env.GMAIL_SMTP_SECURE;
+  await new Promise((res2) => smtpServer.close(res2));
+  // Tanpa Gmail dan tanpa Resend -> skipped, bukan crash.
+  const savedResendKey = process.env.RESEND_API_KEY;
+  delete process.env.RESEND_API_KEY;
+  const noMail = await sendAccessEmail({
+    to: 'x@example.com', name: '', productName: 'Studio Prompt Badai',
+    link: 'https://akses.example.com/badai?k=x', price: 20000,
+  });
+  check('tanpa Gmail + tanpa Resend -> skipped', noMail.ok === false && noMail.skipped === true, JSON.stringify(noMail));
+  process.env.RESEND_API_KEY = savedResendKey;
+
+  console.log('== 15. Webhook: nomor HP pembeli tersimpan di record (buat kirim WA) ==');
+  // Checkout sekarang wajib isi nomor HP (Required ON di lynk.id) — nomor
+  // harus kesimpen di record token supaya panel admin bisa kirim link via WA.
+  const payloadPhone = {
+    event: 'payment.received',
+    data: {
+      message_action: 'SUCCESS',
+      message_data: {
+        createdAt: '2026-12-08T09:03:00',
+        customer: { email: 'wa@example.com', name: '', phone: '6289530236950' },
+        items: [{ title: 'Studio Prompt Badai', price: 100, qty: 1 }],
+        refId: 'ORD-WA-1',
+        totals: { customerPay: 101, grandTotal: 100 },
+      },
+    },
+  };
+  const sigPhone = crypto.createHash('sha256').update('100' + 'ORD-WA-1' + '' + 'test-merchant-key').digest('hex');
+  r = await call(webhook, {
+    method: 'POST', url: '/api/webhook/lynk',
+    headers: { 'content-type': 'application/json', 'x-lynk-signature': sigPhone },
+    body: JSON.stringify(payloadPhone),
+  });
+  check('webhook + nomor HP -> 200 + created', r.statusCode === 200 && JSON.parse(r.body).created === true, r.body);
+  const recWa = await getStore().getByOrder('ORD-WA-1');
+  check('nomor HP tersimpan di record', recWa && recWa.phone === '6289530236950', JSON.stringify(recWa));
+  r = await call(admin, {
+    method: 'POST', url: '/api/admin?key=test-admin-secret',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ action: 'list' }),
+  });
+  const rowWa = (JSON.parse(r.body).tokens || []).find((t) => t.orderId === 'ORD-WA-1');
+  check('admin list menampilkan phone', rowWa && rowWa.phone === '6289530236950', r.body);
+  const issNorm = await issueToken({ email: 'norm@example.com', product: 'badai', source: 'manual', phone: '0895-3023-6950' });
+  check('nomor 08xx dinormalisasi ke 62', issNorm.record.phone === '6289530236950', issNorm.record.phone);
+
   console.log(`\nHASIL: ${pass} lolos, ${fail} gagal`);
   process.exit(fail ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

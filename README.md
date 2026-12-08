@@ -99,6 +99,8 @@ browser) dan akun **Upstash** + **Resend** (gratis, lihat di bawah).
    | `LYNK_MERCHANT_KEY` | dari lynk.id (lihat bawah) |
    | `RESEND_API_KEY` | dari resend.com (lihat bawah) |
    | `EMAIL_FROM` | misal `Muhjamilz <akses@muhjamilz.id>` (harus domain terverifikasi) |
+   | `GMAIL_USER` | alamat Gmail pengirim email akses (jalur utama sejak 2026-12-08) |
+   | `GMAIL_APP_PASSWORD` | App Password 16 karakter akun Gmail di atas (BUKAN password Gmail) |
 4. **Catat URL produksi** Vercel, misal `https://akses-pembeli.vercel.app`.
    Link pembeli nantinya: `https://akses-pembeli.vercel.app/badai?k=...`
 
@@ -122,8 +124,26 @@ browser) dan akun **Upstash** + **Resend** (gratis, lihat di bawah).
    - Sementara belum ada domain: alur otomatis tetap jalan sampai ke pembuatan
      token; emailnya gagal dan link bisa dikirim manual lewat WhatsApp dari
      panel admin (nomor WA pembeli ikut terkirim di webhook lynk.id).
-   Alternatif email tanpa domain: SMTP Gmail dengan App Password — butuh akun
-   Gmail Raihan aktif + verifikasi 2 langkah; tidak direkomendasikan untuk v1.
+   Alternatif email tanpa domain: SMTP Gmail dengan App Password — JALUR
+   UTAMA sejak 2026-12-08 (Raihan setuju, karena pembeli tidak boleh nunggu
+   link manual lewat WhatsApp). Kode di `lib/mail.js` sudah mendukungnya
+   (tanpa dependensi baru, tanpa nodemailer): kalau env `GMAIL_USER` dan
+   `GMAIL_APP_PASSWORD` terisi, webhook + panel admin mengirim lewat Gmail;
+   kalau tidak terisi, jatuh ke Resend seperti dulu. Langkah pasang:
+   1. Pilih akun Gmail pengirim (misal yang dipakai lynk.id).
+   2. Di akun itu, nyalakan Verifikasi 2 langkah (Google Account -> Keamanan).
+   3. Buat Sandi aplikasi: Keamanan -> Verifikasi 2 langkah -> Sandi aplikasi
+      -> pilih "Mail" + perangkat apa saja -> salin 16 karakter yang muncul.
+      Sandi ini BUKAN password Gmail dan tidak boleh dikirim lewat chat.
+   4. Di Vercel, isi `GMAIL_USER` (alamat Gmail-nya), `GMAIL_APP_PASSWORD`
+      (16 karakter, spasi boleh — kode membersihkannya), dan `EMAIL_FROM`
+      (misal `Muhjamilz <alamat@gmail.com>`), lalu Redeploy.
+   5. Tes: beli Rp100 — email berisi link akses harus masuk ke email pembeli
+      dalam hitungan detik, dan token tercatat `emailSent: true`.
+   Catatan: Gmail gratis membatasi sekitar 500 email/hari — jauh di atas
+   kebutuhan toko sekarang. Kalau App Password salah, webhook tetap 200
+   (token kebentuk, email gagal) dan panel admin bisa kirim ulang setelah
+   env dibetulkan.
 
 ### Webhook lynk.id (supaya pembayaran → link otomatis)
 1. Setelah deploy, buka lynk.id → **Settings → Integrations → Webhook**.
