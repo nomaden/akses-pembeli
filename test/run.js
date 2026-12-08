@@ -222,6 +222,40 @@ function check(name, cond, extra = '') {
   r = await call(gate, { url: `/sky?k=${adm.token}` });
   check('token hasil revoke admin -> gate 403', r.statusCode === 403, `dapat ${r.statusCode}`);
 
+  console.log('== 11. Webhook: skema tanda tangan alternatif + diagnostik 401 ==');
+  // B. HMAC atas "{timestamp}.{raw body}" (gaya Stripe). Resend lynk.id yang
+  // asli tetap 401 setelah kunci + redeploy dibetulkan (2026-12-08), jadi
+  // skema raw-body saja tidak cukup — lynk.id kemungkinan memakai skema ini.
+  const payloadTs = { orderId: 'ORD-1011', email: 'ts@example.com', product: 'Studio Prompt Badai', amount: 20000 };
+  const tsNow = String(Math.floor(Date.now() / 1000));
+  const sigTs = crypto.createHmac('sha256', 'test-merchant-key').update(`${tsNow}.${JSON.stringify(payloadTs)}`).digest('hex');
+  r = await call(webhook, {
+    method: 'POST', url: '/api/webhook/lynk',
+    headers: { 'content-type': 'application/json', 'x-lynk-signature': `sha256=${sigTs}`, 'x-webhook-timestamp': tsNow },
+    body: JSON.stringify(payloadTs),
+  });
+  const wTs = JSON.parse(r.body);
+  check('skema timestamp.body -> token dibuat', r.statusCode === 200 && wTs.ok === true && wTs.created === true, r.body);
+  // C. Standard Webhooks: "v1," + base64 atas "{id}.{timestamp}.{body}".
+  const payloadSw = { orderId: 'ORD-1012', email: 'sw@example.com', product: 'Sky Ladder Studio', amount: 23000 };
+  const widSw = 'msg_test123';
+  const sigSw = crypto.createHmac('sha256', 'test-merchant-key').update(`${widSw}.${tsNow}.${JSON.stringify(payloadSw)}`).digest('base64');
+  r = await call(webhook, {
+    method: 'POST', url: '/api/webhook/lynk',
+    headers: { 'content-type': 'application/json', 'webhook-signature': `v1,${sigSw}`, 'webhook-id': widSw, 'webhook-timestamp': tsNow },
+    body: JSON.stringify(payloadSw),
+  });
+  const wSw = JSON.parse(r.body);
+  check('skema id.timestamp.body v1,base64 -> token dibuat', r.statusCode === 200 && wSw.ok === true && wSw.created === true, r.body);
+  // Diagnostik: 401 membawa cuplikan format tanda tangan yang diterima.
+  r = await call(webhook, {
+    method: 'POST', url: '/api/webhook/lynk',
+    headers: { 'content-type': 'application/json', 'x-lynk-signature': '0'.repeat(64) },
+    body: JSON.stringify({ order_id: 'ORD-1013', customer_email: 'y@example.com', product_name: 'Studio Prompt Badai' }),
+  });
+  const wDiag = JSON.parse(r.body);
+  check('401 membawa got preview format tanda tangan', r.statusCode === 401 && wDiag.error === 'bad_signature' && Array.isArray(wDiag.got) && wDiag.got[0].preview === '00000000000000000000' && wDiag.got[0].length === 64, r.body);
+
   console.log(`\nHASIL: ${pass} lolos, ${fail} gagal`);
   process.exit(fail ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -36,9 +36,9 @@ module.exports = async (req, res) => {
     //    terdokumentasi publik — lihat lib/lynk.js + README).
     const sig = verifySignature(raw, req.headers, process.env.LYNK_MERCHANT_KEY);
     if (sig.status === 'mismatch') {
-      console.log(JSON.stringify({ webhook: 'rejected', reason: 'signature_mismatch', tried: sig.tried }));
+      console.log(JSON.stringify({ webhook: 'rejected', reason: 'signature_mismatch', tried: sig.tried, got: sig.got, timestamp: sig.timestamp || null }));
       res.writeHead(401, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ ok: false, error: 'bad_signature' }));
+      res.end(JSON.stringify({ ok: false, error: 'bad_signature', tried: sig.tried, got: sig.got }));
       return;
     }
 
