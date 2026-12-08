@@ -247,14 +247,48 @@ function check(name, cond, extra = '') {
   });
   const wSw = JSON.parse(r.body);
   check('skema id.timestamp.body v1,base64 -> token dibuat', r.statusCode === 200 && wSw.ok === true && wSw.created === true, r.body);
-  // Diagnostik: 401 membawa cuplikan format tanda tangan yang diterima.
+  // Diagnostik: 401 membawa field flat (bukan array bersarang) supaya tampil
+  // utuh di dialog Detail lynk.id.
   r = await call(webhook, {
     method: 'POST', url: '/api/webhook/lynk',
     headers: { 'content-type': 'application/json', 'x-lynk-signature': '0'.repeat(64) },
     body: JSON.stringify({ order_id: 'ORD-1013', customer_email: 'y@example.com', product_name: 'Studio Prompt Badai' }),
   });
   const wDiag = JSON.parse(r.body);
-  check('401 membawa got preview format tanda tangan', r.statusCode === 401 && wDiag.error === 'bad_signature' && Array.isArray(wDiag.got) && wDiag.got[0].preview === '00000000000000000000' && wDiag.got[0].length === 64, r.body);
+  check('401 membawa diagnostik flat', r.statusCode === 401 && wDiag.error === 'bad_signature' && wDiag.sig_header === 'x-lynk-signature' && wDiag.sig_preview === '00000000000000000000' && wDiag.sig_len === 64 && typeof wDiag.headers === 'string' && wDiag.headers.includes('x-lynk-signature'), r.body);
+
+  console.log('== 12. Webhook: varian kunci + header timestamp tak biasa ==');
+  // Kunci dengan spasi di ujung (paste dari HP) tetap lolos karena di-trim.
+  process.env.LYNK_MERCHANT_KEY = 'test-merchant-key   ';
+  const payloadTrim = { orderId: 'ORD-1014', email: 'trim@example.com', product: 'Studio Prompt Badai', amount: 20000 };
+  const sigTrim = crypto.createHmac('sha256', 'test-merchant-key').update(JSON.stringify(payloadTrim)).digest('hex');
+  r = await call(webhook, {
+    method: 'POST', url: '/api/webhook/lynk',
+    headers: { 'content-type': 'application/json', 'x-lynk-signature': sigTrim },
+    body: JSON.stringify(payloadTrim),
+  });
+  check('kunci ber-spasi di ujung tetap lolos (trim)', r.statusCode === 200 && JSON.parse(r.body).created === true, r.body);
+  process.env.LYNK_MERCHANT_KEY = 'test-merchant-key';
+  // Kunci tampil sebagai base64 di dashboard, HMAC memakai hasil decode-nya.
+  process.env.LYNK_MERCHANT_KEY = Buffer.from('test-merchant-key').toString('base64');
+  const payloadB64 = { orderId: 'ORD-1015', email: 'b64@example.com', product: 'Sky Ladder Studio', amount: 23000 };
+  const sigB64 = crypto.createHmac('sha256', 'test-merchant-key').update(JSON.stringify(payloadB64)).digest('hex');
+  r = await call(webhook, {
+    method: 'POST', url: '/api/webhook/lynk',
+    headers: { 'content-type': 'application/json', 'x-lynk-signature': sigB64 },
+    body: JSON.stringify(payloadB64),
+  });
+  check('kunci base64 ter-decode sebelum HMAC', r.statusCode === 200 && JSON.parse(r.body).created === true, r.body);
+  process.env.LYNK_MERCHANT_KEY = 'test-merchant-key';
+  // Header timestamp dengan nama tak biasa tetap dikenali skema timestamp.body.
+  const payloadTs2 = { orderId: 'ORD-1016', email: 'ts2@example.com', product: 'Studio Prompt Badai', amount: 20000 };
+  const sigTs2 = crypto.createHmac('sha256', 'test-merchant-key').update(`${tsNow}.${JSON.stringify(payloadTs2)}`).digest('hex');
+  r = await call(webhook, {
+    method: 'POST', url: '/api/webhook/lynk',
+    headers: { 'content-type': 'application/json', 'x-lynk-signature': sigTs2, 'x-lynk-delivery-timestamp': tsNow },
+    body: JSON.stringify(payloadTs2),
+  });
+  check('timestamp.body via header tak biasa -> token dibuat', r.statusCode === 200 && JSON.parse(r.body).created === true, r.body);
 
   console.log(`\nHASIL: ${pass} lolos, ${fail} gagal`);
   process.exit(fail ? 1 : 0);
