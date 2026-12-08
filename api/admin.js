@@ -95,10 +95,19 @@ async function load(){
   if(!d.ok){ el.textContent = 'Gagal memuat.'; return; }
   if(!d.tokens.length){ el.textContent = 'Belum ada akses diterbitkan.'; return; }
   const NAMES = {badai:'Studio Prompt Badai', sky:'Sky Ladder Studio'};
+  const HOOKS = {badai:'Siap bikin badai? 🌩️', sky:'Siap naik ke ketinggian? 🧗'};
   el.innerHTML = '<table><tr><th>Email / Produk</th><th>Dibuat</th><th>Status</th><th>Aksi</th></tr>' +
     d.tokens.map(t => {
       const link = location.origin + '/' + t.product + '?k=' + t.token;
-      const msg = 'Halo! Ini link akses ' + (NAMES[t.product]||t.product) + ' kamu: ' + link + ' Ketuk linknya, aplikasinya langsung kebuka di browser, nggak perlu install. Link ini khusus buat kamu, jangan dibagikan ya. — Aitheria Digital';
+      const msg = (HOOKS[t.product]||'Link akses kamu sudah siap!') +
+        '\\n\\nMakasih udah beli ' + (NAMES[t.product]||t.product) + ' di Aitheria Digital!' +
+        '\\n\\nIni link akses kamu:\\n' + link +
+        '\\n\\nKetuk linknya — aplikasinya langsung kebuka di browser, nggak perlu install apa-apa.' +
+        '\\n\\n📌 Simpan pesan ini (tekan lama, pilih ⭐) supaya linknya nggak hilang.' +
+        '\\n\\nLink ini khusus buat kamu, jangan dibagikan ke orang lain ya.' +
+        '\\n\\nSelamat berkarya! 🎉' +
+        '\\n\\nUdah kebuka? Balas pesan ini ya — dan kalau udah bikin sesuatu yang keren, tag @muhjamilz biar gue lihat.' +
+        '\\n— Aitheria Digital';
       const wa = (t.phone ? 'https://wa.me/' + t.phone : 'https://wa.me/') + '?text=' + encodeURIComponent(msg);
       return '<tr><td>'+t.email+'<br><b>'+(NAMES[t.product]||t.product)+'</b>' +
       (t.phone ? '<br>WA: +' + t.phone : '<br><span class="no">tanpa nomor WA</span>') +

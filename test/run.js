@@ -454,6 +454,19 @@ function check(name, cond, extra = '') {
   const issNorm = await issueToken({ email: 'norm@example.com', product: 'badai', source: 'manual', phone: '0895-3023-6950' });
   check('nomor 08xx dinormalisasi ke 62', issNorm.record.phone === '6289530236950', issNorm.record.phone);
 
+  console.log('== 16. Panel admin: template WA berparagraf + hook per produk ==');
+  // Template WA hasil revisi (Raihan 09:38: kalimat lama kurang menarik dan
+  // berantakan — harus berparagraf, link di baris sendiri).
+  r = await call(admin, { method: 'GET', url: '/api/admin?key=test-admin-secret' });
+  check('panel admin tampil (200)', r.statusCode === 200 && r.body.includes('Admin — Akses Pembeli'), r.body.slice(0, 120));
+  check('template WA punya hook Badai', r.body.includes('Siap bikin badai?'));
+  check('template WA punya hook Sky', r.body.includes('Siap naik ke ketinggian?'));
+  check('template WA berparagraf (baris kosong antar bagian)', r.body.includes("'\\n\\nMakasih udah beli '") && r.body.includes("'\\n\\nIni link akses kamu:\\n'"));
+  check('template WA: link di baris sendiri', r.body.includes("Ini link akses kamu:\\n' + link"));
+  check('template WA: ada ajakan simpan/bookmark pesan', r.body.includes('Simpan pesan ini') && r.body.includes('supaya linknya nggak hilang'));
+  check('template WA: ada CTA di akhir (balas + tag)', r.body.includes('Balas pesan ini') && r.body.includes('tag @muhjamilz'));
+  check('template WA: tombol Salin link + Kirim WA ada', r.body.includes('Salin link') && r.body.includes('Kirim WA'));
+
   console.log(`\nHASIL: ${pass} lolos, ${fail} gagal`);
   process.exit(fail ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });
