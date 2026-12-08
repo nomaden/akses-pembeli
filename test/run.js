@@ -463,7 +463,7 @@ function check(name, cond, extra = '') {
   check('template WA punya hook Sky', r.body.includes('Siap naik ke ketinggian?'));
   check('template WA berparagraf (baris kosong antar bagian)', r.body.includes("'\\n\\nMakasih udah beli '") && r.body.includes("'\\n\\nIni link akses kamu:\\n'"));
   check('template WA: link di baris sendiri', r.body.includes("Ini link akses kamu:\\n' + link"));
-  check('template WA: ada ajakan simpan/bookmark pesan', r.body.includes('Simpan pesan ini') && r.body.includes('supaya linknya nggak hilang'));
+  check('template WA: ajakan bookmark URL di browser (bukan bookmark WA)', r.body.includes('Bookmark link ini di browser') && r.body.includes('gampang dibuka lagi') && !r.body.includes('Simpan pesan ini'));
   check('template WA: ada CTA di akhir (balas + tag)', r.body.includes('Balas pesan ini') && r.body.includes('tag @muhjamilz'));
   check('template WA: tombol Salin link + Kirim WA ada', r.body.includes('Salin link') && r.body.includes('Kirim WA'));
 

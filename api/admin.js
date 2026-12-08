@@ -103,7 +103,7 @@ async function load(){
         '\\n\\nMakasih udah beli ' + (NAMES[t.product]||t.product) + ' di Aitheria Digital!' +
         '\\n\\nIni link akses kamu:\\n' + link +
         '\\n\\nKetuk linknya — aplikasinya langsung kebuka di browser, nggak perlu install apa-apa.' +
-        '\\n\\n📌 Simpan pesan ini (tekan lama, pilih ⭐) supaya linknya nggak hilang.' +
+        '\\n\\n🔖 Bookmark link ini di browser kamu supaya gampang dibuka lagi kapan aja, tanpa nyari-nyari chat ini.' +
         '\\n\\nLink ini khusus buat kamu, jangan dibagikan ke orang lain ya.' +
         '\\n\\nSelamat berkarya! 🎉' +
         '\\n\\nUdah kebuka? Balas pesan ini ya — dan kalau udah bikin sesuatu yang keren, tag @muhjamilz biar gue lihat.' +
