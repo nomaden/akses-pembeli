@@ -308,6 +308,46 @@ function check(name, cond, extra = '') {
   const wV2 = JSON.parse(r.body);
   check('v1 salah + v2 benar -> token dibuat via v2', r.statusCode === 200 && wV2.ok === true && wV2.created === true, r.body);
 
+  console.log('== 14. Webhook: formula RESMI lynk.id (SHA256 amount+refId+message_id+key) ==');
+  // Dokumentasi Postman resmi "Lynk Webhook" (dibaca 2026-12-08): signature
+  // = SHA256 hex atas string amount + refId + message_id + merchantKey
+  // (SHA-256 biasa, BUKAN HMAC). Inilah yang dipakai lynk.id — semua tebakan
+  // HMAC sebelumnya gagal karena formulanya memang bukan HMAC.
+  const payloadDoc = {
+    event: 'payment.received',
+    data: {
+      message_action: 'SUCCESS',
+      message_data: {
+        createdAt: '2026-12-07T20:51:06',
+        customer: { email: 'doc@example.com', name: '', phone: '' },
+        items: [{ title: 'Studio Prompt Badai', price: 1000, qty: 1 }],
+        refId: 'DOC-REF-1017',
+        message_id: 'MSG-20261207-205106',
+        totals: { customerPay: 1007, grandTotal: 1000 },
+      },
+    },
+  };
+  const sigDoc = crypto.createHash('sha256').update('1000' + 'DOC-REF-1017' + 'MSG-20261207-205106' + 'test-merchant-key').digest('hex');
+  r = await call(webhook, {
+    method: 'POST', url: '/api/webhook/lynk',
+    headers: { 'content-type': 'application/json', 'x-lynk-signature': sigDoc },
+    body: JSON.stringify(payloadDoc),
+  });
+  const wDoc = JSON.parse(r.body);
+  check('formula resmi -> token dibuat', r.statusCode === 200 && wDoc.ok === true && wDoc.created === true, r.body);
+  // Formula resmi lolos meski HMAC-nya salah (formula dicoba dulu).
+  const sigHmacWrong = crypto.createHmac('sha256', 'test-merchant-key').update(JSON.stringify(payloadDoc)).digest('hex');
+  const payloadDoc2 = JSON.parse(JSON.stringify(payloadDoc));
+  payloadDoc2.data.message_data.refId = 'ORD-1018';
+  payloadDoc2.data.message_data.customer.email = 'doc2@example.com';
+  const sigDoc2 = crypto.createHash('sha256').update('1000' + 'ORD-1018' + 'MSG-20261207-205106' + 'test-merchant-key').digest('hex');
+  r = await call(webhook, {
+    method: 'POST', url: '/api/webhook/lynk',
+    headers: { 'content-type': 'application/json', 'x-lynk-signature': sigDoc2, 'x-lynk-signature-v2': sigHmacWrong },
+    body: JSON.stringify(payloadDoc2),
+  });
+  check('formula resmi + v2 HMAC salah -> tetap lolos via formula', r.statusCode === 200 && JSON.parse(r.body).created === true, r.body);
+
   console.log(`\nHASIL: ${pass} lolos, ${fail} gagal`);
   process.exit(fail ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

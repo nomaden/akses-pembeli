@@ -32,9 +32,13 @@ module.exports = async (req, res) => {
     const raw = await readRawBody(req);
     const payload = JSON.parse(raw.toString('utf8') || '{}');
 
-    // 1. Verifikasi pengirim (best-effort: skema persis lynk.id tidak
-    //    terdokumentasi publik — lihat lib/lynk.js + README).
-    const sig = verifySignature(raw, req.headers, process.env.LYNK_MERCHANT_KEY);
+    // 1. Verifikasi pengirim (best-effort: skema resmi lynk.id ada di
+    //    lib/lynk.js + README — formula SHA256 amount+refId+message_id+key
+    //    dari dokumentasi Postman resmi, dicoba dulu, lalu skema HMAC).
+    //    Ekstraksi order dilakukan dulu karena formula resmi butuh field
+    //    grandTotal / refId / message_id dari body.
+    const order = extractOrder(payload);
+    const sig = verifySignature(raw, req.headers, process.env.LYNK_MERCHANT_KEY, order);
     if (sig.status === 'mismatch') {
       const d = sig.diag || {};
       console.log(JSON.stringify({ webhook: 'rejected', reason: 'signature_mismatch', tried: sig.tried, diag: d }));
@@ -47,12 +51,14 @@ module.exports = async (req, res) => {
         ts_header: d.tsHeader || null,
         ts: d.ts || null,
         headers: d.headers || '',
+        amount: d.amount != null ? d.amount : null,
+        ref_id: d.ref_id || null,
+        message_id: d.message_id || null,
       }));
       return;
     }
 
     // 2. Ping test dari tombol "Test URL" di lynk.id.
-    const order = extractOrder(payload);
     if (looksLikeTestPing(order)) {
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ ok: true, test: true }));
