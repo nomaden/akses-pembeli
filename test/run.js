@@ -15,6 +15,7 @@ const webhook = require('../api/webhook/lynk');
 const admin = require('../api/admin');
 const { getStore } = require('../lib/store');
 const { issueToken, buildLink } = require('../lib/tokens');
+const { matchProduct } = require('../lib/products');
 
 // ---- mock fetch (Resend) ----
 const mailCalls = [];
@@ -84,6 +85,18 @@ function check(name, cond, extra = '') {
   check('gate valid -> no-store (tidak di-cache)', /no-store/.test(r.headers['Cache-Control'] || ''));
   r = await call(gate, { url: `/sky?k=${c.record.token}` });
   check('gate valid Sky -> 200 + isi Sky', r.statusCode === 200 && r.body.includes('Sky Ladder Studio'));
+  // Studio Foto Produk = app gratis publik (public/foto-produk.html, rewrite
+  // /foto-produk di vercel.json) — bukan produk bergate: tidak ada token,
+  // webhook lynk.id untuk nama itu tidak boleh menerbitkan akses.
+  const fs = require('fs');
+  const path = require('path');
+  const publicApp = fs.readFileSync(path.join(__dirname, '..', 'public', 'foto-produk.html'), 'utf8');
+  check('app publik Foto Produk ada + berisi app gratis', publicApp.includes('Studio Foto Produk'));
+  const vercelCfg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'vercel.json'), 'utf8'));
+  const fpRewrite = vercelCfg.rewrites.find((rw) => rw.source === '/foto-produk');
+  check('rewrite /foto-produk -> file publik (tanpa gate)', !!fpRewrite && fpRewrite.destination === '/foto-produk.html');
+  check('webhook nama Foto Produk tidak menerbitkan akses', matchProduct('Studio Prompt Foto Produk') === null);
+  check('produk Badai tetap terdeteksi', matchProduct('Studio Prompt Badai') === 'badai');
 
   console.log('== 3. Gate: token salah / kosong / produk salah -> ditolak ==');
   r = await call(gate, { url: '/badai?k=token-ngawur-123' });

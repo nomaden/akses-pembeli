@@ -1,11 +1,12 @@
 'use strict';
-// GET /badai?k=<token>  dan  /sky?k=<token>  (rewrite di vercel.json)
+// GET /badai?k=<token> dan /sky?k=<token> (rewrite di vercel.json)
+// /foto-produk adalah app gratis publik (public/foto-produk.html) — tidak lewat gate ini.
 // Mengecek token ke store; kalau valid, sajikan file aplikasi produk.
 // File aplikasi TIDAK ditaruh di public/ — hanya function ini yang boleh
 // membacanya, jadi tidak ada URL langsung yang bisa dilewati.
 const fs = require('fs');
 const path = require('path');
-const { getProduct } = require('../lib/products');
+const { PRODUCTS, getProduct } = require('../lib/products');
 const { validateToken } = require('../lib/tokens');
 
 function appFilePath(product) {
@@ -43,7 +44,7 @@ module.exports = async (req, res) => {
     const url = new URL(req.url, 'http://localhost');
     // Produk dari path (/badai, /sky) atau query (?product=badai).
     const fromPath = url.pathname.replace(/^\//, '').split('/')[0];
-    const product = ['badai', 'sky'].includes(fromPath)
+    const product = Object.prototype.hasOwnProperty.call(PRODUCTS, fromPath)
       ? fromPath
       : url.searchParams.get('product');
     const token = url.searchParams.get('k');

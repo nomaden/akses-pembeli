@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Studio Foto Produk AI gratis dari Aitheria Digital — upload foto produk, AI ubah jadi foto studio, produk tetap sama persis. Pakai API key Gemini sendiri.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23c2410c'/%3E%3Ctext x='50' y='70' font-size='58' font-family='sans-serif' font-weight='bold' fill='white' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
+<title>Studio Foto Produk AI — Gratis | Aitheria Digital</title>
+<style>
+:root{--bg:#f4efe8;--bg2:#e9e0d2;--card:#ffffff;--card2:#faf6ef;--ink:#2b1a12;--ink2:#5b4638;--muted:#8a7466;--line:#e3d5c6;--terra:#c2410c;--terra2:#7c2d12;--terra-text:#9a3412;--chip:#f7ead9;--radius:18px;--shadow:0 6px 24px rgba(90,45,15,.08);--err-bg:#fdecea;--err-ink:#8c1d18;--ok-bg:#e7f6ec;--ok-ink:#14532d}
+@media(prefers-color-scheme:dark){:root{--bg:#1c130e;--bg2:#150e0a;--card:#2a1d15;--card2:#33241a;--ink:#f7ede3;--ink2:#dcc7b4;--muted:#a98d78;--line:#4a3423;--chip:#3a281a;--terra-text:#fdba74;--shadow:0 6px 24px rgba(0,0,0,.4);--err-bg:#3d1712;--err-ink:#fca5a5;--ok-bg:#123524;--ok-ink:#86efac}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:linear-gradient(180deg,var(--bg),var(--bg2));color:var(--ink);line-height:1.6;min-height:100vh}
+.wrap{max-width:880px;margin:0 auto;padding:28px 16px 90px}
+.brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.brand .logo{width:38px;height:38px;border-radius:11px;background:var(--terra);color:#fff;font-weight:800;font-size:19px;display:flex;align-items:center;justify-content:center}
+.brand b{font-size:15px;letter-spacing:.02em}.brand span{color:var(--muted);font-size:13.5px}
+.badge{margin-left:auto;background:var(--terra);color:#fff;font-weight:800;font-size:12.5px;letter-spacing:.08em;padding:6px 12px;border-radius:999px}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.05;letter-spacing:-.03em;margin:0 0 12px;font-weight:800}
+h1 span{color:var(--terra)}
+.lead{color:var(--ink2);font-size:16px;max-width:620px;margin:0}.lead b{color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin:16px 0;box-shadow:var(--shadow)}
+@media(max-width:560px){.card{padding:18px 16px}}
+.card h2{display:flex;align-items:flex-start;gap:12px;font-size:19px;line-height:1.3;margin:0 0 16px}
+.step{flex-shrink:0;width:30px;height:30px;border-radius:50%;background:var(--terra2);color:#fff;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px}
+@media(prefers-color-scheme:dark){.step{background:#fdba74;color:#2b1405}}
+.card h2 small{display:block;color:var(--muted);font-weight:600;font-size:13px;line-height:1.45;margin-top:3px}
+label{display:block;font-size:13.5px;font-weight:700;line-height:1.4;margin:18px 0 7px}
+label small{color:var(--muted);font-weight:600}
+.card>label:first-of-type{margin-top:0}
+select,input[type=text],input[type=password]{width:100%;min-height:48px;border:1.5px solid var(--line);background:var(--card2);color:var(--ink);border-radius:12px;padding:11px 12px;font:inherit;font-size:15px;text-overflow:ellipsis}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}.grid2 label{margin-top:0}
+@media(max-width:640px){.grid2{grid-template-columns:1fr;gap:0}.grid2>div+div{margin-top:18px}}
+.preset-box{margin:18px 0 0}.preset-box label{margin:0 0 7px;color:var(--terra-text)}
+.preset-box select{min-height:54px;border:1.5px solid var(--terra);font-weight:700;cursor:pointer}
+.drop{border:2px dashed var(--terra);border-radius:16px;background:var(--card2);padding:26px 16px;text-align:center;cursor:pointer;transition:.15s}
+.drop:hover,.drop.drag{background:var(--chip)}
+.drop .big{font-size:34px;line-height:1}.drop b{display:block;font-size:16px;margin:8px 0 2px}
+.drop p{margin:0;color:var(--muted);font-size:13.5px}
+.preview{display:none}.preview.show{display:block}
+.preview img{width:100%;max-height:420px;object-fit:contain;border-radius:14px;background:var(--card2);border:1px solid var(--line)}
+.rowbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{min-height:46px;padding:10px 16px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;cursor:pointer;font-size:14px;font-family:inherit}
+.btn.main{background:var(--terra);color:#fff;border-color:var(--terra)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.note-box{background:var(--chip);padding:14px;border-radius:12px}
+.note-box b{display:block;font-size:14.5px}.note-box p{margin:4px 0 0;color:var(--ink2);font-size:14px;line-height:1.55}
+.note-box a{color:var(--terra-text);font-weight:700}
+.keyrow{display:flex;gap:8px}.keyrow input{flex:1;min-width:0}
+.keystatus{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;font-size:13.5px;font-weight:700}
+.keystatus.show{display:block}.keystatus.ok{background:var(--ok-bg);color:var(--ok-ink)}
+.actions{display:flex;gap:10px;margin-top:18px;background:var(--card);padding:10px;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);position:sticky;bottom:12px;z-index:5}
+.actions button{flex:1;min-height:54px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;font-size:15px;cursor:pointer;padding:10px 6px;font-family:inherit}
+.actions .primary{background:var(--terra);color:#fff;border-color:var(--terra);flex:1.5}
+.actions button:disabled{opacity:.55;cursor:not-allowed}
+.err{display:none;background:var(--err-bg);color:var(--err-ink);border-radius:14px;padding:14px 16px;margin:16px 0;font-size:14.5px;font-weight:600;line-height:1.55}
+.err.show{display:block}
+.result{display:none}.result.show{display:block}
+.result img{width:100%;border-radius:14px;border:1px solid var(--line);background:var(--card2)}
+.spin{display:none;text-align:center;padding:26px 10px;color:var(--ink2);font-weight:700}
+.spin.show{display:block}
+.spin .ring{width:44px;height:44px;margin:0 auto 12px;border-radius:50%;border:5px solid var(--line);border-top-color:var(--terra);animation:rot .8s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+details{margin-top:14px}summary{cursor:pointer;font-weight:800;font-size:14px;color:var(--terra-text)}
+.outbox{background:#241610;color:#f7ede3;border-radius:14px;padding:16px;margin-top:10px}
+.outbox p{white-space:pre-wrap;font-size:14px;line-height:1.65;margin:0;word-break:break-word}
+.hint{font-size:13px;line-height:1.55;color:var(--muted);margin:10px 0 0}
+.foot{font-size:13px;line-height:1.6;color:var(--muted);text-align:center;margin-top:26px}
+.foot b{color:var(--ink2)}
+.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:96px;background:#2b1a12;color:#fff;padding:11px 16px;border-radius:999px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<header>
+<div class="brand"><div class="logo">A</div><div><b>Aitheria Digital</b> <span>· @muhjamilz</span></div><div class="badge">GRATIS</div></div>
+<h1>Studio Foto <span>Produk AI</span></h1>
+<p class="lead">Upload foto produk lo, pilih gaya studio-nya, AI yang ubah latar &amp; cahayanya — <b>produknya tetap sama persis</b>. Gratis, pakai API key Gemini lo sendiri.</p>
+<div class="preset-box">
+<label for="presetSelect">Preset gaya <small>— pilih, langsung terisi</small></label>
+<select id="presetSelect"><option value="">Pilih preset…</option></select>
+</div>
+</header>
+
+<section class="card">
+<h2><span class="step">1</span><span>Foto produk lo<small>Foto asli dari HP juga bisa — yang penting produknya kelihatan jelas.</small></span></h2>
+<div class="drop" id="drop">
+<div class="big">🖼️</div>
+<b>Ketuk buat pilih foto, atau seret ke sini</b>
+<p>JPG / PNG / WebP · foto besar otomatis dikecilkan di HP lo</p>
+</div>
+<input type="file" id="fileInput" accept="image/*" hidden>
+<div class="preview" id="preview">
+<img id="previewImg" alt="Foto produk lo">
+<div class="rowbtns">
+<button class="btn" id="btnChange" type="button">🔁 Ganti foto</button>
+<button class="btn" id="btnRemove" type="button">🗑️ Hapus</button>
+</div>
+</div>
+<div class="grid2">
+<div><label for="prodName">Nama produk <small>(opsional)</small></label>
+<input type="text" id="prodName" placeholder="Contoh: Serum Brightening 30ml"></div>
+<div><label for="prodColor">Warna / bahan <small>(opsional)</small></label>
+<input type="text" id="prodColor" placeholder="Contoh: botol kaca hijau, label putih"></div>
+</div>
+</section>
+
+<section class="card">
+<h2><span class="step">2</span><span>Gaya foto studio-nya</span></h2>
+<label for="background">Latar / background</label>
+<select id="background"></select>
+<div class="grid2">
+<div><label for="lighting">Pencahayaan</label><select id="lighting"></select></div>
+<div><label for="angle">Sudut kamera</label><select id="angle"></select></div>
+</div>
+<div class="grid2">
+<div><label for="props">Properti</label><select id="props"></select></div>
+<div><label for="model">Model / tangan</label><select id="model"></select></div>
+</div>
+<div class="grid2">
+<div><label for="mood">Mood</label><select id="mood"></select></div>
+<div><label for="style">Gaya visual</label><select id="style"></select></div>
+</div>
+<label for="ratio">Rasio foto</label>
+<select id="ratio"></select>
+<p class="hint">Rasio 1:1 itu yang dipakai foto utama Shopee &amp; Tokopedia.</p>
+<label for="extra">Detail tambahan <small>(opsional)</small></label>
+<input type="text" id="extra" placeholder="Contoh: tambahkan daun monstera di kiri, label menghadap kamera">
+<div class="note-box" style="margin-top:18px"><b>🔒 Kunci produk terkunci</b>
+<p>Bentuk, warna, label, dan logo produk lo <b>tidak boleh berubah</b> — yang berubah cuma latar, cahaya, dan properti. Jadi foto AI-nya tetap jujur sama barang aslinya.</p></div>
+</section>
+
+<section class="card">
+<h2><span class="step">3</span><span>API key Gemini lo<small>Gratis dari akun Google lo sendiri. Key cuma disimpan di browser HP lo dan dikirim langsung ke Google — nggak pernah lewat server kami.</small></span></h2>
+<div class="note-box"><b>Belum punya API key?</b>
+<p>Buka <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>, login akun Google, ketuk <b>Create API key</b>, salin, tempel di bawah. Gratis.</p></div>
+<label for="apiKey">API key Gemini</label>
+<div class="keyrow">
+<input type="password" id="apiKey" placeholder="Tempel API key lo di sini" autocomplete="off">
+<button class="btn" id="btnShowKey" type="button">👁️</button>
+</div>
+<div class="rowbtns">
+<button class="btn main" id="btnSaveKey" type="button">💾 Simpan key di HP ini</button>
+<button class="btn" id="btnDeleteKey" type="button">Hapus key</button>
+</div>
+<div class="keystatus" id="keyStatus"></div>
+<p class="hint">Nggak mau pakai key? Pakai tombol <b>Salin prompt saja</b> di bawah — prompt-nya bisa lo tempel sendiri ke Gemini / Flow bareng foto produk lo.</p>
+</section>
+
+<div class="err" id="errBox"></div>
+
+<div class="actions">
+<button class="primary" id="btnGenerate" type="button">✨ Buat foto studio</button>
+<button id="btnCopyPrompt" type="button">📋 Salin prompt saja</button>
+<button id="btnRandom" type="button">🎲 Acak gaya</button>
+</div>
+
+<section class="card result" id="resultCard">
+<h2><span>Hasil foto studio lo</span></h2>
+<div class="spin" id="spin"><div class="ring"></div>AI lagi motret ulang produk lo… biasanya 10–30 detik.</div>
+<img id="resultImg" alt="Hasil foto produk AI" style="display:none">
+<div class="rowbtns" id="resultBtns" style="display:none">
+<button class="btn main" id="btnDownloadPng" type="button">⬇️ Unduh PNG</button>
+<button class="btn" id="btnDownloadJpg" type="button">⬇️ Unduh JPG</button>
+<button class="btn" id="btnAgain" type="button">🔁 Buat lagi</button>
+<button class="btn" id="btnVariation" type="button">🎲 Variasi gaya</button>
+</div>
+<details>
+<summary>Lihat prompt yang dipakai</summary>
+<div class="outbox"><p id="promptText"></p></div>
+<div class="rowbtns"><button class="btn" id="btnCopyUsed" type="button">📋 Salin prompt ini</button></div>
+</details>
+</section>
+
+<p class="foot">Dibuat oleh <b>Aitheria Digital</b> · <b>@muhjamilz</b><br>Foto &amp; API key lo nggak pernah disimpan di server kami — semua jalan langsung dari HP lo ke Google.</p>
+</div>
+<div class="toast" id="toast">Tersalin!</div>
+
+<script>
+
+var DATA = {"categories": {"fashion": {"label": "Fashion & Pakaian", "items": [["Kaos polos", "a plain premium cotton t-shirt in solid color, neatly presented"], ["Kemeja", "a crisp formal button-up shirt, neatly pressed"], ["Hoodie", "a cozy fleece hoodie with drawstrings and a kangaroo pocket"], ["Dress", "an elegant flowy midi dress with a soft drape"], ["Hijab segi empat", "a soft premium chiffon square hijab, neatly folded with gentle folds"], ["Sepatu sneakers", "a pair of clean modern sneakers, fresh out of the box"], ["Tas selempang", "a stylish sling bag with an adjustable strap"], ["Jaket denim", "a classic denim jacket with metal buttons"]]}, "beauty": {"label": "Kecantikan & Skincare", "items": [["Serum wajah", "a glass serum dropper bottle with a minimal clean label"], ["Krim wajah", "a round cream jar with a clean minimal label"], ["Lipstik", "a sleek lipstick tube with the cap off showing the bullet"], ["Parfum", "an elegant glass perfume bottle with a gold cap"], ["Sabun batang", "a handmade bar soap with a natural texture"], ["Toner", "a clear toner bottle with a pump dispenser"], ["Masker wajah", "a clay mask jar with a clean minimal label"], ["Sunscreen", "a slim sunscreen tube with a fresh clean label"]]}, "food": {"label": "Makanan & Minuman", "items": [["Kopi kemasan", "a matte coffee bag with a minimal modern label"], ["Snack / keripik", "a sealed snack pouch with a colorful appetizing label"], ["Madu", "a glass honey jar with a wooden dipper"], ["Sambal botol", "a glass chili sauce bottle with a bold red label"], ["Kue kering", "a clear jar of homemade cookies"], ["Minuman botol", "a slim bottled drink with a fresh clean label"], ["Teh kemasan", "a kraft paper tea pouch with a simple label"], ["Granola", "a resealable granola pouch with a clean label"]]}, "electronic": {"label": "Elektronik & Gadget", "items": [["TWS / earphone", "a pair of wireless earbuds in an open charging case"], ["Charger & kabel", "a braided USB charging cable coiled neatly with a small adapter"], ["Smartwatch", "a modern smartwatch with a bright colorful watch face"], ["Speaker mini", "a compact portable bluetooth speaker"], ["Lampu LED", "a modern LED desk lamp with a clean design"], ["Casing HP", "a clear phone case with a minimal design"], ["Power bank", "a slim power bank with a matte finish"], ["Mouse wireless", "a sleek wireless mouse with a smooth matte finish"]]}, "home": {"label": "Rumah Tangga", "items": [["Lilin aromaterapi", "a scented candle in an amber glass jar"], ["Vas bunga", "a ceramic vase with dried flowers"], ["Sprei", "a neatly folded cotton bedsheet set"], ["Tumbler", "a stainless steel tumbler with a matte finish"], ["Tanaman hias", "a small potted plant in a ceramic pot"], ["Peralatan dapur", "a wooden kitchen utensil set, neatly arranged"], ["Handuk", "a stack of soft folded towels"], ["Diffuser", "a reed diffuser bottle with rattan sticks"]]}, "kids": {"label": "Bayi & Anak", "items": [["Baju bayi", "a soft baby onesie in a gentle pastel color"], ["Mainan edukasi", "a colorful wooden educational toy"], ["Boneka", "a cute plush teddy bear"], ["Botol susu", "a baby milk bottle with a soft nipple"], ["Sepatu anak", "a pair of tiny kids sneakers"], ["Tas anak", "a small cute kids backpack"]]}, "accessories": {"label": "Aksesoris", "items": [["Jam tangan", "an elegant analog wristwatch with a leather strap"], ["Kacamata", "a pair of modern sunglasses"], ["Kalung", "a delicate gold necklace on a small display bust"], ["Dompet", "a premium leather wallet, neatly closed"], ["Ikat pinggang", "a classic leather belt coiled neatly"], ["Topi", "a stylish casual cap with a clean design"]]}}, "backgrounds": [["Putih studio bersih", "a clean seamless white studio background, soft shadow under the product"], ["Abu-abu muda studio", "a seamless light grey studio background, soft shadow under the product"], ["Pastel lembut", "a soft pastel background in blush pink and cream tones"], ["Marmer putih", "a white marble surface with subtle grey veins"], ["Kayu natural", "a warm natural wooden table surface"], ["Kain linen", "a soft crumpled linen fabric background in neutral beige"], ["Dinding semen industrial", "a textured light concrete wall background, industrial minimal"], ["Taman hijau", "a lush green garden background, soft bokeh leaves"], ["Meja dapur terang", "a bright kitchen countertop with soft daylight"], ["Rak kayu toko", "a wooden retail shelf background, minimal and tidy"], ["Kain satin", "a flowing satin silk fabric background with soft folds"], ["Senja hangat", "a warm sunset gradient background, golden glow"]], "lighting": [["Softbox studio", "soft even studio softbox lighting, no harsh shadows, true colors"], ["Cahaya jendela natural", "soft natural window light from the left, gentle shadows"], ["Golden hour", "warm golden hour sunlight, long soft shadows, glowing edges"], ["Siang terang", "bright clean daylight, crisp and fresh"], ["Dramatik low-key", "dramatic low-key lighting, dark background, single spotlight on the product"], ["Neon warna", "colorful neon accent light, modern playful glow"], ["Pagi lembut", "soft morning light, fresh and airy"], ["Ring light", "bright ring-light illumination, even glow, social-media style"]], "angles": [["Lurus eye-level", "straight-on eye-level shot, product centered, symmetrical"], ["45 derajat", "classic 45-degree e-commerce angle, showing top and front"], ["Flat lay dari atas", "top-down flat lay, product arranged neatly from above"], ["Close-up detail", "close-up macro detail shot, texture and label clearly visible"], ["Lifestyle dipakai", "lifestyle shot, product in natural everyday use"], ["Tangan memegang", "held in a hand, showing scale and real-life feel"], ["Miring dinamis", "dynamic tilted angle, energetic diagonal composition"], ["Profil samping", "side profile shot, showing the product silhouette"]], "props": [["Tanpa properti", "no props at all, product alone, clean and focused"], ["Daun / tanaman", "a few fresh green leaves as natural props"], ["Bunga kering", "dried flowers and pampas grass, soft and aesthetic"], ["Kopi & buku", "a cup of coffee and an open book, cozy lifestyle props"], ["Kain sutra", "a draped silk fabric, elegant flowing folds"], ["Buah / bahan alami", "fresh fruits and natural ingredients scattered around"], ["Perhiasan / emas", "small gold jewelry pieces, luxurious accent"], ["Box kemasan", "the product box and packaging placed beside it"], ["Batu & kerang", "smooth stones and natural textures, spa-like calm"], ["Balon & confetti", "colorful balloons and confetti, cheerful celebration"]], "models": [["Tanpa model", "no person in the frame, product only"], ["Tangan memegang", "a hand holding the product, natural skin, clean nails"], ["Model memakai", "a model wearing and using the product naturally"], ["Tangan di meja", "hands interacting with the product on a table"], ["Anak memakai", "a child using the product, joyful and natural"], ["Setengah badan", "a model from the shoulders down, focus on the product"]], "moods": [["Bersih minimalis", "clean, minimal, airy, lots of empty space"], ["Mewah premium", "luxurious, premium, elegant, high-end feel"], ["Hangat rumahan", "warm, cozy, homey, inviting"], ["Segar natural", "fresh, natural, bright, healthy"], ["Ceria warna-warni", "cheerful, colorful, playful, energetic"], ["Elegan gelap", "dark, elegant, moody, sophisticated"], ["Estetik lembut", "soft aesthetic, dreamy, gentle pastel tones"], ["Profesional katalog", "professional catalog style, sharp, trustworthy"]], "styles": [["Foto studio e-commerce", "photorealistic e-commerce studio photography, shot on a real camera with a real lens, natural true-to-life colors, subtle sensor grain, authentic textures"], ["Foto HP natural", "raw smartphone product photo, slight grain, natural colors, no beauty filter, authentic marketplace look"], ["Katalog premium", "high-end catalog photography, crisp detail, perfect lighting, premium retouching that keeps the product true"], ["Lifestyle candid", "candid lifestyle photography, natural moment, real environment, warm and believable"], ["Flat lay minimalis", "minimal flat lay photography, neat arrangement, lots of negative space, clean composition"], ["Foto iklan komersial", "commercial advertising photography, bold and eye-catching, polished but believable"]], "ratios": ["1:1", "4:5", "3:4", "9:16", "16:9"], "presets": [{"g": "⭐ Signature", "items": [["⭐ Serum kaca di marmer", {"cat": "beauty", "item": 0, "bg": 3, "light": 0, "angle": 1, "props": 1, "model": 0, "mood": 1, "style": 0}], ["☕ Kopi kemasan di kayu", {"cat": "food", "item": 0, "bg": 4, "light": 1, "angle": 1, "props": 3, "model": 0, "mood": 2, "style": 1}], ["👟 Sneakers putih studio", {"cat": "fashion", "item": 5, "bg": 0, "light": 0, "angle": 1, "props": 0, "model": 0, "mood": 0, "style": 0}], ["🕯️ Lilin amber senja", {"cat": "home", "item": 0, "bg": 11, "light": 2, "angle": 0, "props": 8, "model": 0, "mood": 5, "style": 0}]]}, {"g": "👕 Fashion", "items": [["👕 Kaos flat lay pastel", {"cat": "fashion", "item": 0, "bg": 2, "light": 0, "angle": 2, "props": 0, "model": 0, "mood": 0, "style": 4}], ["🧕 Hijab di atas satin", {"cat": "fashion", "item": 4, "bg": 10, "light": 1, "angle": 2, "props": 4, "model": 0, "mood": 6, "style": 0}], ["👗 Dress di taman", {"cat": "fashion", "item": 3, "bg": 7, "light": 2, "angle": 4, "props": 1, "model": 2, "mood": 3, "style": 3}], ["👜 Tas kulit di marmer", {"cat": "fashion", "item": 6, "bg": 3, "light": 0, "angle": 1, "props": 6, "model": 0, "mood": 1, "style": 2}], ["🧥 Jaket denim industrial", {"cat": "fashion", "item": 7, "bg": 6, "light": 3, "angle": 0, "props": 0, "model": 0, "mood": 7, "style": 0}]]}, {"g": "💄 Kecantikan", "items": [["💄 Lipstik close-up", {"cat": "beauty", "item": 2, "bg": 2, "light": 0, "angle": 3, "props": 2, "model": 1, "mood": 1, "style": 2}], ["🌸 Parfum mewah gelap", {"cat": "beauty", "item": 3, "bg": 11, "light": 4, "angle": 0, "props": 6, "model": 0, "mood": 5, "style": 2}], ["🧼 Sabun natural", {"cat": "beauty", "item": 4, "bg": 4, "light": 1, "angle": 1, "props": 1, "model": 0, "mood": 3, "style": 1}], ["☀️ Sunscreen ceria", {"cat": "beauty", "item": 7, "bg": 7, "light": 3, "angle": 1, "props": 5, "model": 1, "mood": 4, "style": 1}], ["🧴 Toner minimalis", {"cat": "beauty", "item": 5, "bg": 0, "light": 0, "angle": 0, "props": 0, "model": 0, "mood": 0, "style": 0}]]}, {"g": "🍯 Makanan & Minuman", "items": [["🍯 Madu golden hour", {"cat": "food", "item": 2, "bg": 4, "light": 2, "angle": 1, "props": 1, "model": 0, "mood": 2, "style": 0}], ["🌶️ Sambal di dapur", {"cat": "food", "item": 3, "bg": 8, "light": 1, "angle": 1, "props": 5, "model": 0, "mood": 2, "style": 1}], ["🍪 Cookies hangat", {"cat": "food", "item": 4, "bg": 5, "light": 1, "angle": 2, "props": 3, "model": 1, "mood": 2, "style": 3}], ["🥤 Minuman segar", {"cat": "food", "item": 5, "bg": 7, "light": 3, "angle": 1, "props": 5, "model": 1, "mood": 4, "style": 1}], ["🍵 Teh kraft natural", {"cat": "food", "item": 6, "bg": 4, "light": 1, "angle": 0, "props": 1, "model": 0, "mood": 3, "style": 0}]]}, {"g": "🔌 Elektronik & Gadget", "items": [["🎧 TWS putih studio", {"cat": "electronic", "item": 0, "bg": 0, "light": 0, "angle": 1, "props": 0, "model": 0, "mood": 0, "style": 0}], ["⌚ Smartwatch lifestyle", {"cat": "electronic", "item": 2, "bg": 8, "light": 1, "angle": 4, "props": 3, "model": 2, "mood": 3, "style": 3}], ["🔊 Speaker neon", {"cat": "electronic", "item": 3, "bg": 6, "light": 5, "angle": 6, "props": 0, "model": 0, "mood": 4, "style": 5}], ["🔋 Power bank flat lay", {"cat": "electronic", "item": 6, "bg": 2, "light": 0, "angle": 2, "props": 7, "model": 0, "mood": 0, "style": 4}]]}, {"g": "🏠 Rumah Tangga & Lainnya", "items": [["🏺 Vas bunga estetik", {"cat": "home", "item": 1, "bg": 5, "light": 1, "angle": 0, "props": 2, "model": 0, "mood": 6, "style": 0}], ["🥤 Tumbler gaya hidup", {"cat": "home", "item": 3, "bg": 7, "light": 3, "angle": 4, "props": 1, "model": 1, "mood": 4, "style": 3}], ["🪴 Tanaman hias", {"cat": "home", "item": 4, "bg": 0, "light": 1, "angle": 0, "props": 0, "model": 0, "mood": 3, "style": 0}], ["🧸 Boneka anak ceria", {"cat": "kids", "item": 2, "bg": 2, "light": 3, "angle": 1, "props": 9, "model": 4, "mood": 4, "style": 3}], ["⌚ Jam tangan mewah", {"cat": "accessories", "item": 0, "bg": 3, "light": 4, "angle": 3, "props": 6, "model": 0, "mood": 1, "style": 2}]]}]};
+var MODEL = "gemini-2.5-flash-image";
+var KEY_STORE = "aitheria_foto_produk_gemini_key";
+var MAX_SIDE = 1568;
+
+var REALISM = "PRODUCT ACCURACY IS THE TOP PRIORITY: the product in the photo must remain EXACTLY the same as the seller's real product — identical shape, size, proportions, color, label text, logo, packaging and branding. Do not redesign, recolor, reshape or add anything to the product itself. Only the background, lighting, surface, props and composition may change. The result must be indistinguishable from a real professional studio product photo taken with a real camera — it must NOT look AI-generated. Correct proportions, realistic soft shadows and subtle reflections under the product, true-to-life colors, natural imperfect light, subtle sensor grain, authentic textures";
+var REALISM_NEGATIVE = "AI-generated look, CGI, 3D render, digital art, illustration, painting, cartoon, anime, plastic look, waxy surface, uncanny, deformed product, changed product shape, wrong product color, altered label text, wrong logo, redesigned packaging, extra logos, missing label, floating product, warped shape, melted edges, impossible physics, wrong perspective, flat depth, HDR look, oversaturated colors, over-sharpened, flawless surfaces, perfect symmetry, overly clean and polished, stock-photo perfection, fake studio, text, watermark, extra products that were not requested";
+
+function buildPrompt(st) {
+  var product = "the exact product from the uploaded photo";
+  if (st.productName) product += " (" + st.productName + ")";
+  if (st.productColor) product += ", " + st.productColor;
+  var parts = [];
+  parts.push("Edit this product photo into a professional marketplace product photo. Keep the product EXACTLY the same — identical shape, size, proportions, color, label text, logo and packaging; do not change the product itself");
+  parts.push("Product: " + product);
+  parts.push("Change only the background to " + st.background);
+  parts.push("Lighting: " + st.lighting);
+  parts.push("Camera angle: " + st.angle);
+  parts.push("Props: " + st.props);
+  parts.push("People: " + st.model);
+  parts.push("Mood: " + st.mood);
+  parts.push("Style: " + st.style + (st.extra ? (". Extra direction: " + st.extra) : ""));
+  parts.push("Aspect ratio: " + st.ratio);
+  parts.push("Accuracy (mandatory): " + REALISM);
+  parts.push("Avoid: " + REALISM_NEGATIVE);
+  return parts.join(". ") + ".";
+}
+
+function friendlyError(status, apiMessage) {
+  var m = (apiMessage || "").toLowerCase();
+  if (status === 400 && (m.indexOf("api key") >= 0 || m.indexOf("api_key") >= 0))
+    return "API key lo nggak valid. Cek lagi key-nya di aistudio.google.com/apikey, salin ulang yang utuh, terus tempel lagi ya.";
+  if (status === 403)
+    return "API key lo ditolak Google (403). Biasanya key-nya belum aktif atau dibatasi. Buat key baru di aistudio.google.com/apikey, terus coba lagi.";
+  if (status === 429 || m.indexOf("quota") >= 0 || m.indexOf("resource_exhausted") >= 0)
+    return "Kuota gratis API key lo lagi habis / kena batas. Tunggu beberapa menit, atau coba lagi besok. Prompt-nya tetap bisa lo salin dan tempel manual ke Gemini.";
+  if (status === 404)
+    return "Model gambarnya nggak ketemu buat key lo (404). Coba buat API key baru di aistudio.google.com/apikey.";
+  if (status >= 500)
+    return "Server Google lagi bermasalah (" + status + "). Tunggu sebentar, terus ketuk Buat lagi.";
+  if (m.indexOf("safety") >= 0 || m.indexOf("blocked") >= 0)
+    return "Foto/prompt ini diblokir filter keamanan Google. Coba foto produk lain atau ganti gaya-nya.";
+  return "Gagal generate" + (status ? " (" + status + ")" : "") + (apiMessage ? ": " + apiMessage : ".") + " Coba lagi ya.";
+}
+
+function scaleDims(w, h, maxSide) {
+  if (w <= maxSide && h <= maxSide) return [w, h];
+  var s = maxSide / Math.max(w, h);
+  return [Math.round(w * s), Math.round(h * s)];
+}
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { buildPrompt: buildPrompt, friendlyError: friendlyError, scaleDims: scaleDims, DATA: DATA, MODEL: MODEL };
+}
+
+if (typeof document !== "undefined") {
+(function () {
+  function $(id) { return document.getElementById(id); }
+  var photo = null;        // {dataUrl, base64, mime}
+  var resultDataUrl = null;
+  var lastPrompt = "";
+  var busy = false;
+
+  function toast(msg) { var t = $("toast"); t.textContent = msg; t.classList.add("show"); setTimeout(function () { t.classList.remove("show"); }, 2400); }
+  function showError(msg) { var e = $("errBox"); e.textContent = msg; e.classList.add("show"); e.scrollIntoView({ behavior: "smooth", block: "center" }); }
+  function clearError() { $("errBox").classList.remove("show"); }
+
+  function fillSelect(id, rows) {
+    var sel = $(id); sel.innerHTML = "";
+    rows.forEach(function (r) { var o = document.createElement("option"); o.value = r[1]; o.textContent = r[0]; sel.appendChild(o); });
+  }
+  fillSelect("background", DATA.backgrounds);
+  fillSelect("lighting", DATA.lighting);
+  fillSelect("angle", DATA.angles);
+  fillSelect("props", DATA.props);
+  fillSelect("model", DATA.models);
+  fillSelect("mood", DATA.moods);
+  fillSelect("style", DATA.styles);
+  (function () {
+    var sel = $("ratio");
+    DATA.ratios.forEach(function (r) {
+      var o = document.createElement("option"); o.value = r;
+      o.textContent = r + (r === "1:1" ? " — foto utama Shopee/Tokopedia" : r === "9:16" ? " — vertikal story/reels" : r === "16:9" ? " — landscape" : " — portrait");
+      sel.appendChild(o);
+    });
+  })();
+
+  var PRESET_FLAT = [];
+  (function () {
+    var sel = $("presetSelect");
+    DATA.presets.forEach(function (group) {
+      var og = document.createElement("optgroup"); og.label = group.g;
+      group.items.forEach(function (it) {
+        var o = document.createElement("option");
+        o.value = String(PRESET_FLAT.length); o.textContent = it[0];
+        PRESET_FLAT.push(it); og.appendChild(o);
+      });
+      sel.appendChild(og);
+    });
+    sel.options[0].textContent = "Pilih preset… (" + PRESET_FLAT.length + " pilihan)";
+  })();
+
+  function applyPreset(p) {
+    var d = { bg: 0, light: 0, angle: 0, props: 0, model: 0, mood: 0, style: 0 };
+    Object.keys(p).forEach(function (k) { d[k] = p[k]; });
+    $("background").selectedIndex = d.bg; $("lighting").selectedIndex = d.light;
+    $("angle").selectedIndex = d.angle; $("props").selectedIndex = d.props;
+    $("model").selectedIndex = d.model; $("mood").selectedIndex = d.mood;
+    $("style").selectedIndex = d.style;
+  }
+  $("presetSelect").onchange = function () {
+    if (this.value === "") return;
+    var it = PRESET_FLAT[parseInt(this.value, 10)];
+    applyPreset(it[1]);
+    toast("Preset dimuat: " + it[0].replace(/^\S+\s/, ""));
+  };
+  ["background", "lighting", "angle", "props", "model", "mood", "style"].forEach(function (id) {
+    $(id).addEventListener("change", function () { $("presetSelect").value = ""; });
+  });
+
+  function getState() {
+    return {
+      productName: $("prodName").value.trim(), productColor: $("prodColor").value.trim(),
+      background: $("background").value, lighting: $("lighting").value, angle: $("angle").value,
+      props: $("props").value, model: $("model").value, mood: $("mood").value,
+      style: $("style").value, ratio: $("ratio").value, extra: $("extra").value.trim()
+    };
+  }
+
+  // ---- upload foto ----
+  var drop = $("drop"), fileInput = $("fileInput");
+  drop.onclick = function () { fileInput.click(); };
+  $("btnChange").onclick = function () { fileInput.click(); };
+  $("btnRemove").onclick = function () {
+    photo = null; fileInput.value = "";
+    $("preview").classList.remove("show"); drop.style.display = "";
+  };
+  ["dragover", "dragenter"].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add("drag"); }); });
+  ["dragleave", "drop"].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove("drag"); }); });
+  drop.addEventListener("drop", function (e) {
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) handleFile(f);
+  });
+  fileInput.onchange = function () { if (fileInput.files[0]) handleFile(fileInput.files[0]); };
+
+  function handleFile(file) {
+    clearError();
+    if (!/^image\//.test(file.type)) { showError("File itu bukan gambar. Pilih foto produk JPG/PNG/WebP ya."); return; }
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function () {
+      URL.revokeObjectURL(url);
+      var dims = scaleDims(img.naturalWidth, img.naturalHeight, MAX_SIDE);
+      var canvas = document.createElement("canvas");
+      canvas.width = dims[0]; canvas.height = dims[1];
+      canvas.getContext("2d").drawImage(img, 0, 0, dims[0], dims[1]);
+      var dataUrl = canvas.toDataURL("image/jpeg", 0.92);
+      photo = { dataUrl: dataUrl, base64: dataUrl.split(",")[1], mime: "image/jpeg" };
+      $("previewImg").src = dataUrl;
+      $("preview").classList.add("show"); drop.style.display = "none";
+      toast("Foto produk siap (" + dims[0] + "×" + dims[1] + ")");
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); showError("Foto itu nggak bisa dibaca. Coba foto lain ya."); };
+    img.src = url;
+  }
+
+  // ---- API key BYOK ----
+  function refreshKeyStatus() {
+    var saved = "";
+    try { saved = localStorage.getItem(KEY_STORE) || ""; } catch (e) {}
+    var box = $("keyStatus");
+    if (saved) {
+      box.textContent = "✅ API key tersimpan di browser ini (…" + saved.slice(-4) + "). Tinggal upload foto, terus Buat foto studio.";
+      box.className = "keystatus show ok";
+      if (!$("apiKey").value) $("apiKey").value = saved;
+    } else {
+      box.className = "keystatus";
+    }
+  }
+  $("btnSaveKey").onclick = function () {
+    var k = $("apiKey").value.trim();
+    if (!k) { showError("Tempel dulu API key lo, baru ketuk Simpan."); return; }
+    try { localStorage.setItem(KEY_STORE, k); } catch (e) { showError("Browser ini nggak bisa nyimpan key. Key tetap bisa dipakai selama halaman ini terbuka."); return; }
+    clearError(); refreshKeyStatus(); toast("API key tersimpan di HP ini");
+  };
+  $("btnDeleteKey").onclick = function () {
+    try { localStorage.removeItem(KEY_STORE); } catch (e) {}
+    $("apiKey").value = ""; refreshKeyStatus(); toast("API key dihapus dari browser ini");
+  };
+  $("btnShowKey").onclick = function () {
+    var inp = $("apiKey"); inp.type = inp.type === "password" ? "text" : "password";
+  };
+  refreshKeyStatus();
+
+  function currentKey() {
+    var k = $("apiKey").value.trim();
+    if (k) return k;
+    try { return (localStorage.getItem(KEY_STORE) || "").trim(); } catch (e) { return ""; }
+  }
+
+  // ---- salin prompt saja ----
+  function copyText(txt, msg) {
+    function done() { toast(msg || "Tersalin!"); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(done).catch(fallback);
+    } else fallback();
+    function fallback() {
+      var ta = document.createElement("textarea"); ta.value = txt;
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) { toast("Gagal menyalin — salin manual ya"); }
+      document.body.removeChild(ta);
+    }
+  }
+  $("btnCopyPrompt").onclick = function () {
+    lastPrompt = buildPrompt(getState());
+    $("promptText").textContent = lastPrompt;
+    copyText(lastPrompt, "Prompt tersalin — tempel ke Gemini bareng foto produk lo");
+  };
+  $("btnCopyUsed").onclick = function () { if (lastPrompt) copyText(lastPrompt, "Prompt tersalin!"); };
+
+  function randomPick(sel) { sel.selectedIndex = Math.floor(Math.random() * sel.options.length); }
+  function randomizeStyle() {
+    ["background", "lighting", "angle", "props", "model", "mood", "style"].forEach(function (id) { randomPick($(id)); });
+    $("presetSelect").value = "";
+  }
+  $("btnRandom").onclick = function () { randomizeStyle(); toast("🎲 Gaya acak dibuat — tinggal Buat foto studio"); };
+
+  // ---- generate ----
+  function setBusy(b) {
+    busy = b;
+    $("btnGenerate").disabled = b; $("btnAgain").disabled = b; $("btnVariation").disabled = b;
+    $("btnGenerate").textContent = b ? "⏳ Lagi dibuat…" : "✨ Buat foto studio";
+    $("spin").classList.toggle("show", b);
+  }
+
+  function generate() {
+    if (busy) return;
+    clearError();
+    if (!photo) { showError("Upload dulu foto produk lo di langkah 1, baru bisa dibuatkan foto studio-nya."); $("drop").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    var key = currentKey();
+    if (!key) { showError("API key Gemini lo masih kosong. Ambil gratis di aistudio.google.com/apikey, tempel di langkah 3 — atau pakai tombol Salin prompt saja."); $("apiKey").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    var st = getState();
+    lastPrompt = buildPrompt(st);
+    $("promptText").textContent = lastPrompt;
+    $("resultCard").classList.add("show");
+    $("resultImg").style.display = "none"; $("resultBtns").style.display = "none";
+    setBusy(true);
+    $("resultCard").scrollIntoView({ behavior: "smooth", block: "start" });
+
+    var body = {
+      contents: [{ parts: [
+        { text: lastPrompt },
+        { inline_data: { mime_type: photo.mime, data: photo.base64 } }
+      ] }],
+      generationConfig: {
+        responseModalities: ["IMAGE"],
+        imageConfig: { aspectRatio: st.ratio }
+      }
+    };
+    fetch("https://generativelanguage.googleapis.com/v1beta/models/" + MODEL + ":generateContent", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify(body)
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (json) {
+        if (!res.ok) {
+          var msg = json && json.error && json.error.message;
+          throw new Error(friendlyError(res.status, msg));
+        }
+        return json;
+      });
+    }).then(function (json) {
+      var parts = (((json.candidates || [])[0] || {}).content || {}).parts || [];
+      var imgPart = null;
+      parts.forEach(function (p) { if (p.inlineData && p.inlineData.data) imgPart = p.inlineData; });
+      if (!imgPart) {
+        var reason = ((json.candidates || [])[0] || {}).finishReason || "";
+        throw new Error(friendlyError(0, reason === "SAFETY" || reason === "IMAGE_SAFETY" ? "blocked by safety" : "Google nggak ngirim gambar hasil. Coba Buat lagi, atau ganti gaya/fotonya."));
+      }
+      resultDataUrl = "data:" + (imgPart.mimeType || "image/png") + ";base64," + imgPart.data;
+      $("resultImg").src = resultDataUrl;
+      $("resultImg").style.display = "";
+      $("resultBtns").style.display = "";
+      toast("Foto studio jadi! 🎉");
+    }).catch(function (err) {
+      var msg = err && err.message ? err.message : "";
+      if (err instanceof TypeError || /failed to fetch|network/i.test(msg))
+        msg = "Koneksi ke Google gagal. Cek internet lo, terus coba lagi. Prompt-nya tetap bisa lo salin buat dipakai manual.";
+      showError(msg || "Gagal generate. Coba lagi ya.");
+    }).then(function () { setBusy(false); });
+  }
+  $("btnGenerate").onclick = generate;
+  $("btnAgain").onclick = generate;
+  $("btnVariation").onclick = function () { randomizeStyle(); generate(); };
+
+  function downloadAs(type, ext) {
+    if (!resultDataUrl) return;
+    var img = new Image();
+    img.onload = function () {
+      var canvas = document.createElement("canvas");
+      canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;
+      var ctx = canvas.getContext("2d");
+      if (type === "image/jpeg") { ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+      ctx.drawImage(img, 0, 0);
+      var a = document.createElement("a");
+      a.href = canvas.toDataURL(type, 0.95);
+      a.download = "foto-produk-studio." + ext;
+      a.click();
+      toast("Foto " + ext.toUpperCase() + " diunduh!");
+    };
+    img.src = resultDataUrl;
+  }
+  $("btnDownloadPng").onclick = function () { downloadAs("image/png", "png"); };
+  $("btnDownloadJpg").onclick = function () { downloadAs("image/jpeg", "jpg"); };
+})();
+}
+
+</script>
+</body>
+</html>
