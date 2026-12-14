@@ -79,7 +79,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:800;font-size:14px;co
 <div class="brand"><div class="logo">A</div><div><b>Aitheria Digital</b> <span>· @muhjamilz</span></div><div class="badge">GRATIS</div></div>
 <h1>Studio Foto <span>Produk AI</span></h1>
 <p class="lead">Upload foto produk lo, pilih gaya studio-nya, AI yang ubah latar &amp; cahayanya — <b>produknya tetap sama persis</b>. Gratis, generate-nya pakai <b>API key pribadi</b> lo sendiri (Gemini, gratis dari akun Google lo).</p>
-<p class="hint"><b>Tanpa API key juga bisa</b> — lo tetap bisa upload foto, pilih preset, dan salin prompt-nya. Tapi <b>generate foto langsung di sini nggak bisa</b> tanpa API key pribadi lo.</p>
+<p class="hint"><b>Tanpa API key juga bisa</b> — lo tetap bisa upload foto, pilih preset, dan salin prompt-nya. Tapi <b>generate foto langsung di sini nggak bisa</b> tanpa API key pribadi lo. Catatan: kuota generate gambar di API key gratis Google saat ini <b>nol</b> — tombol generate hanya jalan kalau key lo dari proyek Google dengan billing aktif. Tanpa itu, pakai <b>Salin prompt saja</b> lalu tempel ke Gemini/Flow, tetap gratis.</p>
 <div class="preset-box">
 <label for="presetSelect">Preset gaya <small>— pilih, langsung terisi</small></label>
 <select id="presetSelect"><option value="">Pilih preset…</option></select>
@@ -217,7 +217,7 @@ function friendlyError(status, apiMessage) {
   if (status === 403)
     return "API key lo ditolak Google (403). Biasanya key-nya belum aktif atau dibatasi. Buat key baru di aistudio.google.com/apikey, terus coba lagi.";
   if (status === 429 || m.indexOf("quota") >= 0 || m.indexOf("resource_exhausted") >= 0)
-    return "Kuota gratis API key lo lagi habis / kena batas. Tunggu beberapa menit, atau coba lagi besok. Prompt-nya tetap bisa lo salin dan tempel manual ke Gemini.";
+    return "Generate ditolak Google (429): kuota generate gambar di API key gratis saat ini nol, jadi tombol ini hanya jalan dengan key dari proyek Google berbilling aktif. Bukan salah lo dan bukan karena key-nya baru. Pakai tombol Salin prompt saja, tempel ke Gemini/Flow bareng foto produk lo — tetap gratis.";
   if (status === 404)
     return "Model gambarnya nggak ketemu buat key lo (404). Coba buat API key baru di aistudio.google.com/apikey.";
   if (status >= 500)
