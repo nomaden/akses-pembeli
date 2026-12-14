@@ -115,13 +115,14 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:800;font-size:14px;co
 <button class="btn main" id="btnDetect" type="button">🔍 Deteksi produk otomatis</button>
 </div>
 <p class="hint">Deteksi warna + rasio jalan sendiri tanpa API key. Deteksi kategori/nama pakai API key Gemini lo — kuota gratis model <b>teks</b>-nya ada (beda dari generate gambar yang nol), jadi key gratis pun bisa.</p>
+<label for="prodName">Nama produk lo <small>— masuk ke prompt, isi manual atau terdeteksi otomatis</small></label>
+<input type="text" id="prodName" placeholder="Contoh: Serum Brightening 30ml">
 <div class="grid2">
 <div><label for="prodCat">Kategori produk</label><select id="prodCat"></select></div>
 <div><label for="prodItem">Jenis produk</label><select id="prodItem"></select></div>
 </div>
 <div class="grid2">
-<div><label for="prodName">Nama produk <small>(opsional)</small></label>
-<input type="text" id="prodName" placeholder="Contoh: Serum Brightening 30ml"></div>
+
 <div><label for="prodColor">Warna / bahan <small>(opsional)</small></label>
 <input type="text" id="prodColor" placeholder="Contoh: botol kaca hijau, label putih"></div>
 </div>
