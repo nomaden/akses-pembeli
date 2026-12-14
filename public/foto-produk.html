@@ -68,6 +68,15 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:800;font-size:14px;co
 .hint{font-size:13px;line-height:1.55;color:var(--muted);margin:10px 0 0}
 .foot{font-size:13px;line-height:1.6;color:var(--muted);text-align:center;margin-top:26px}
 .foot b{color:var(--ink2)}
+.detect{display:none;margin-top:14px;background:var(--ok-bg);color:var(--ok-ink);border-radius:12px;padding:12px 14px;font-size:14px;font-weight:600;line-height:1.55}
+.detect.show{display:block}
+.detect .sw{display:inline-block;width:18px;height:18px;border-radius:6px;border:1.5px solid rgba(0,0,0,.25);vertical-align:-4px;margin-right:6px}
+.detect small{display:block;font-weight:600;opacity:.85}
+.copycard{border:2px solid var(--terra)}
+.copycard textarea{width:100%;min-height:150px;border:1.5px solid var(--line);background:var(--card2);color:var(--ink);border-radius:12px;padding:12px;font:inherit;font-size:13.5px;line-height:1.55;resize:vertical}
+.bigcopy{width:100%;min-height:60px;border:none;border-radius:14px;background:var(--terra);color:#fff;font-weight:800;font-size:17px;cursor:pointer;font-family:inherit;margin-top:12px}
+.shortcut{display:flex;gap:10px;margin-top:10px}
+.shortcut a{flex:1;text-align:center;min-height:52px;line-height:52px;border-radius:12px;border:1.5px solid var(--terra);color:var(--terra-text);font-weight:800;font-size:15px;text-decoration:none;background:var(--card)}
 .toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:96px;background:#2b1a12;color:#fff;padding:11px 16px;border-radius:999px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:92vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
@@ -100,6 +109,15 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:800;font-size:14px;co
 <button class="btn" id="btnChange" type="button">🔁 Ganti foto</button>
 <button class="btn" id="btnRemove" type="button">🗑️ Hapus</button>
 </div>
+</div>
+<div class="detect" id="detectBox"></div>
+<div class="rowbtns">
+<button class="btn main" id="btnDetect" type="button">🔍 Deteksi produk otomatis</button>
+</div>
+<p class="hint">Deteksi warna + rasio jalan sendiri tanpa API key. Deteksi kategori/nama pakai API key Gemini lo — kuota gratis model <b>teks</b>-nya ada (beda dari generate gambar yang nol), jadi key gratis pun bisa.</p>
+<div class="grid2">
+<div><label for="prodCat">Kategori produk</label><select id="prodCat"></select></div>
+<div><label for="prodItem">Jenis produk</label><select id="prodItem"></select></div>
 </div>
 <div class="grid2">
 <div><label for="prodName">Nama produk <small>(opsional)</small></label>
@@ -134,8 +152,19 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:800;font-size:14px;co
 <p>Bentuk, warna, label, dan logo produk lo <b>tidak boleh berubah</b> — yang berubah cuma latar, cahaya, dan properti. Jadi foto AI-nya tetap jujur sama barang aslinya.</p></div>
 </section>
 
+<section class="card copycard">
+<h2><span class="step">3</span><span>Prompt siap salin<small>Ini jalur utamanya: salin prompt-nya, buka Gemini / Flow, tempel prompt + upload foto produk lo di sana. Gratis, tanpa API key.</small></span></h2>
+<textarea id="promptReady" readonly></textarea>
+<button class="bigcopy" id="btnBigCopy" type="button">📋 Salin prompt</button>
+<div class="shortcut">
+<a href="https://gemini.google.com" target="_blank" rel="noopener">Buka Gemini ↗</a>
+<a href="https://labs.google/fx/tools/flow" target="_blank" rel="noopener">Buka Google Flow ↗</a>
+</div>
+<p class="hint">Di Gemini/Flow: tempel prompt-nya, lampirkan foto produk yang sama, kirim. Prompt di atas otomatis berubah tiap lo ganti foto, gaya, atau hasil deteksi.</p>
+</section>
+
 <section class="card">
-<h2><span class="step">3</span><span>API key Gemini lo<small>Gratis dari akun Google lo sendiri. Key cuma disimpan di browser HP lo dan dikirim langsung ke Google — nggak pernah lewat server kami.</small></span></h2>
+<h2><span class="step">4</span><span>API key Gemini lo<small>Gratis dari akun Google lo sendiri. Key cuma disimpan di browser HP lo dan dikirim langsung ke Google — nggak pernah lewat server kami.</small></span></h2>
 <div class="note-box"><b>Belum punya API key?</b>
 <p>Buka <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>, login akun Google, ketuk <b>Create API key</b>, salin, tempel di bawah. Gratis.</p></div>
 <label for="apiKey">API key Gemini</label>
@@ -154,10 +183,11 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:800;font-size:14px;co
 <div class="err" id="errBox"></div>
 
 <div class="actions">
-<button class="primary" id="btnGenerate" type="button">✨ Buat foto studio</button>
-<button id="btnCopyPrompt" type="button">📋 Salin prompt saja</button>
+<button class="primary" id="btnCopyPrompt" type="button">📋 Salin prompt</button>
+<button id="btnGenerate" type="button">✨ Generate di sini</button>
 <button id="btnRandom" type="button">🎲 Acak gaya</button>
 </div>
+<p class="hint" style="text-align:center">Generate di sini sekunder: kuota gambar API key gratis nol, hanya jalan dengan key berbilling. Jalur utama tetap salin prompt → paste di Gemini/Flow.</p>
 
 <section class="card result" id="resultCard">
 <h2><span>Hasil foto studio lo</span></h2>
@@ -193,6 +223,7 @@ var REALISM_NEGATIVE = "AI-generated look, CGI, 3D render, digital art, illustra
 function buildPrompt(st) {
   var product = "the exact product from the uploaded photo";
   if (st.productName) product += " (" + st.productName + ")";
+  if (st.productType) product += " — " + st.productType;
   if (st.productColor) product += ", " + st.productColor;
   var parts = [];
   parts.push("Edit this product photo into a professional marketplace product photo. Keep the product EXACTLY the same — identical shape, size, proportions, color, label text, logo and packaging; do not change the product itself");
@@ -233,8 +264,106 @@ function scaleDims(w, h, maxSide) {
   return [Math.round(w * s), Math.round(h * s)];
 }
 
+
+var COLOR_NAMES = [
+  ["hitam",0,0,0],["putih",255,255,255],["abu-abu",128,128,128],["merah",220,30,30],
+  ["merah marun",128,0,32],["pink",244,150,180],["oranye",240,130,30],["kuning",245,205,40],
+  ["emas",200,160,60],["cokelat",130,80,45],["krem",240,225,195],["hijau",45,150,70],
+  ["hijau tua",25,90,55],["hijau mint",150,220,190],["biru",45,95,210],["biru muda",130,190,240],
+  ["biru navy",25,40,95],["ungu",130,70,180],["turquoise",45,190,185],["perak",195,198,202]
+];
+function colorNameId(r, g, b) {
+  var best = COLOR_NAMES[0], bd = 1e18;
+  COLOR_NAMES.forEach(function (c) {
+    var d = (r-c[1])*(r-c[1])*0.30 + (g-c[2])*(g-c[2])*0.59 + (b-c[3])*(b-c[3])*0.11;
+    if (d < bd) { bd = d; best = c; }
+  });
+  return best[0];
+}
+function dominantColor(data, w, h) {
+  // data: RGBA array; abaikan latar terang/netral, bobot tengah lebih besar
+  function scan(skipNeutral) {
+    var buckets = {}, best = null;
+    for (var y = 0; y < h; y += 2) for (var x = 0; x < w; x += 2) {
+      var i = (y * w + x) * 4, r = data[i], g = data[i+1], b = data[i+2], a = data[i+3];
+      if (a < 200) continue;
+      var mx = Math.max(r,g,b), mn = Math.min(r,g,b), light = (mx+mn)/510, sat = mx === 0 ? 0 : (mx-mn)/mx;
+      if (skipNeutral && (light > 0.93 || (sat < 0.10 && light > 0.72))) continue;
+      var dx = (x/w - 0.5) * 2, dy = (y/h - 0.5) * 2;
+      var weight = 1.6 - Math.min(1, Math.sqrt(dx*dx + dy*dy)) * 0.9;
+      var key = (r>>5) + "," + (g>>5) + "," + (b>>5);
+      var bk = buckets[key] || (buckets[key] = { n:0, r:0, g:0, b:0 });
+      bk.n += weight; bk.r += r*weight; bk.g += g*weight; bk.b += b*weight;
+      if (!best || bk.n > best.n) best = bk;
+    }
+    return best;
+  }
+  var bk = scan(true) || scan(false);
+  if (!bk) return null;
+  var r = Math.round(bk.r/bk.n), g = Math.round(bk.g/bk.n), b = Math.round(bk.b/bk.n);
+  function hex(v){ return ("0"+v.toString(16)).slice(-2); }
+  return { r:r, g:g, b:b, hex:"#"+hex(r)+hex(g)+hex(b), name:colorNameId(r,g,b) };
+}
+function nearestRatio(w, h, ratios) {
+  var target = w / h, best = ratios[0], bd = 1e18;
+  ratios.forEach(function (r) {
+    var p = r.split(":"), v = parseFloat(p[0]) / parseFloat(p[1]);
+    var d = Math.abs(Math.log(v / target));
+    if (d < bd) { bd = d; best = r; }
+  });
+  return best;
+}
+function parseDetectJson(text, data) {
+  if (!text) return null;
+  var t = String(text).replace(/```(?:json)?/gi, "").trim();
+  var start = t.indexOf("{"), end = t.lastIndexOf("}");
+  if (start < 0 || end <= start) return null;
+  var obj;
+  try { obj = JSON.parse(t.slice(start, end + 1)); } catch (e) { return null; }
+  if (!obj || typeof obj !== "object") return null;
+  var out = { categoryKey:"", categoryLabel:"", itemIndex:-1, itemLabel:"", name:"", color:"" };
+  var catRaw = String(obj.kategori || obj.category || "").toLowerCase().trim();
+  Object.keys(data.categories).forEach(function (k) {
+    var c = data.categories[k];
+    if (catRaw === k || catRaw === c.label.toLowerCase()) { out.categoryKey = k; out.categoryLabel = c.label; }
+  });
+  var itemRaw = String(obj.jenis || obj.item || obj.jenis_produk || "").toLowerCase().trim();
+  if (out.categoryKey && itemRaw) {
+    data.categories[out.categoryKey].items.forEach(function (it, idx) {
+      if (it[0].toLowerCase() === itemRaw) { out.itemIndex = idx; out.itemLabel = it[0]; }
+    });
+  }
+  if (!out.categoryKey && itemRaw) {
+    Object.keys(data.categories).forEach(function (k) {
+      data.categories[k].items.forEach(function (it, idx) {
+        if (it[0].toLowerCase() === itemRaw && !out.categoryKey) {
+          out.categoryKey = k; out.categoryLabel = data.categories[k].label; out.itemIndex = idx; out.itemLabel = it[0];
+        }
+      });
+    });
+  }
+  out.name = String(obj.nama || obj.name || obj.nama_produk || "").trim().slice(0, 80);
+  out.color = String(obj.warna_bahan || obj.warna || obj.color || "").trim().slice(0, 120);
+  if (!out.categoryKey && !out.name && !out.color) return null;
+  return out;
+}
+function detectError(status, apiMessage) {
+  var m = (apiMessage || "").toLowerCase();
+  if (status === 400 && (m.indexOf("api key") >= 0 || m.indexOf("api_key") >= 0))
+    return "Deteksi gagal: API key lo nggak valid. Cek di aistudio.google.com/apikey, salin ulang yang utuh. Form tetap bisa lo isi manual.";
+  if (status === 403)
+    return "Deteksi gagal: API key ditolak Google (403), biasanya belum aktif/dibatasi. Buat key baru, atau isi form manual aja.";
+  if (status === 429 || m.indexOf("quota") >= 0 || m.indexOf("resource_exhausted") >= 0)
+    return "Deteksi gagal: kuota teks gratis API key lo lagi habis/kena batas. Tunggu sebentar atau coba besok. Form tetap bisa lo isi manual, prompt tetap bisa disalin.";
+  if (status === 404)
+    return "Deteksi gagal: model teksnya nggak ketemu buat key lo (404). Coba buat API key baru, atau isi form manual.";
+  if (status >= 500)
+    return "Deteksi gagal: server Google lagi bermasalah (" + status + "). Coba lagi sebentar, form tetap bisa diisi manual.";
+  return "Deteksi gagal" + (status ? " (" + status + ")" : "") + ". Form tetap bisa lo isi manual, nggak ada yang rusak.";
+}
+
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { buildPrompt: buildPrompt, friendlyError: friendlyError, scaleDims: scaleDims, DATA: DATA, MODEL: MODEL };
+  module.exports = { buildPrompt: buildPrompt, friendlyError: friendlyError, scaleDims: scaleDims, DATA: DATA, MODEL: MODEL, colorNameId: colorNameId, dominantColor: dominantColor, nearestRatio: nearestRatio, parseDetectJson: parseDetectJson, detectError: detectError };
 }
 
 if (typeof document !== "undefined") {
@@ -267,6 +396,29 @@ if (typeof document !== "undefined") {
       o.textContent = r + (r === "1:1" ? " — foto utama Shopee/Tokopedia" : r === "9:16" ? " — vertikal story/reels" : r === "16:9" ? " — landscape" : " — portrait");
       sel.appendChild(o);
     });
+  })();
+
+  // ---- kategori & jenis produk ----
+  var userTouched = {};
+  ["prodName","prodColor","ratio","prodCat","prodItem"].forEach(function (id) {
+    $(id).addEventListener("input", function () { userTouched[id] = true; refreshPromptReady(); });
+    $(id).addEventListener("change", function () { userTouched[id] = true; refreshPromptReady(); });
+  });
+  function fillItems(catKey) {
+    var sel = $("prodItem"); sel.innerHTML = "";
+    var o0 = document.createElement("option"); o0.value = ""; o0.textContent = "Pilih jenis…"; sel.appendChild(o0);
+    if (catKey && DATA.categories[catKey]) DATA.categories[catKey].items.forEach(function (it, idx) {
+      var o = document.createElement("option"); o.value = String(idx); o.textContent = it[0]; sel.appendChild(o);
+    });
+  }
+  (function () {
+    var sel = $("prodCat");
+    var o0 = document.createElement("option"); o0.value = ""; o0.textContent = "Pilih kategori…"; sel.appendChild(o0);
+    Object.keys(DATA.categories).forEach(function (k) {
+      var o = document.createElement("option"); o.value = k; o.textContent = DATA.categories[k].label; sel.appendChild(o);
+    });
+    fillItems("");
+    sel.addEventListener("change", function () { fillItems(sel.value); });
   })();
 
   var PRESET_FLAT = [];
@@ -305,11 +457,27 @@ if (typeof document !== "undefined") {
   function getState() {
     return {
       productName: $("prodName").value.trim(), productColor: $("prodColor").value.trim(),
+      productType: (function () {
+        var k = $("prodCat").value, i = $("prodItem").value;
+        return (k && i !== "" && DATA.categories[k]) ? DATA.categories[k].items[parseInt(i,10)][1] : "";
+      })(),
       background: $("background").value, lighting: $("lighting").value, angle: $("angle").value,
       props: $("props").value, model: $("model").value, mood: $("mood").value,
       style: $("style").value, ratio: $("ratio").value, extra: $("extra").value.trim()
     };
   }
+
+  // ---- prompt siap salin (jalur utama) ----
+  function refreshPromptReady() {
+    lastPrompt = buildPrompt(getState());
+    $("promptReady").value = lastPrompt;
+    $("promptText").textContent = lastPrompt;
+  }
+  ["background","lighting","angle","props","model","mood","style","ratio","extra","prodCat","prodItem"].forEach(function (id) {
+    $(id).addEventListener("change", refreshPromptReady);
+    $(id).addEventListener("input", refreshPromptReady);
+  });
+  $("presetSelect").addEventListener("change", function () { setTimeout(refreshPromptReady, 0); });
 
   // ---- upload foto ----
   var drop = $("drop"), fileInput = $("fileInput");
@@ -317,7 +485,7 @@ if (typeof document !== "undefined") {
   $("btnChange").onclick = function () { fileInput.click(); };
   $("btnRemove").onclick = function () {
     photo = null; fileInput.value = "";
-    $("preview").classList.remove("show"); drop.style.display = "";
+    $("preview").classList.remove("show"); drop.style.display = ""; $("detectBox").className = "detect";
   };
   ["dragover", "dragenter"].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add("drag"); }); });
   ["dragleave", "drop"].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove("drag"); }); });
@@ -343,10 +511,97 @@ if (typeof document !== "undefined") {
       $("previewImg").src = dataUrl;
       $("preview").classList.add("show"); drop.style.display = "none";
       toast("Foto produk siap (" + dims[0] + "×" + dims[1] + ")");
+      autoDetectCanvas(canvas, dims[0], dims[1]);
+      refreshPromptReady();
+      if (currentKey()) detectWithGemini(false);
     };
     img.onerror = function () { URL.revokeObjectURL(url); showError("Foto itu nggak bisa dibaca. Coba foto lain ya."); };
     img.src = url;
   }
+
+  // ---- deteksi otomatis ----
+  var detected = {};
+  function showDetect() {
+    var parts = [];
+    if (detected.color) parts.push('<span class="sw" style="background:' + detected.color.hex + '"></span>Warna dominan: <b>' + detected.color.name + '</b>');
+    if (detected.ratio) parts.push('Rasio foto: <b>' + detected.ratio + '</b>');
+    if (detected.ai) {
+      var a = detected.ai, bits = [];
+      if (a.categoryLabel) bits.push(a.categoryLabel);
+      if (a.itemLabel) bits.push(a.itemLabel);
+      if (a.name) bits.push('"' + a.name + '"');
+      if (bits.length) parts.push('Produk terdeteksi: <b>' + bits.join(" · ") + '</b>');
+    }
+    if (!parts.length) return;
+    var box = $("detectBox");
+    box.innerHTML = "✨ " + parts.join(" &nbsp;·&nbsp; ") + "<small>Terdeteksi otomatis — form di bawah sudah diisi, bisa lo ubah kapan aja.</small>";
+    box.className = "detect show";
+  }
+  function autoDetectCanvas(canvas, w, h) {
+    try {
+      var small = document.createElement("canvas");
+      var d = scaleDims(w, h, 160); small.width = d[0]; small.height = d[1];
+      var ctx = small.getContext("2d"); ctx.drawImage(canvas, 0, 0, d[0], d[1]);
+      var px = ctx.getImageData(0, 0, d[0], d[1]).data;
+      var col = dominantColor(px, d[0], d[1]);
+      if (col) {
+        detected.color = col;
+        if (!userTouched.prodColor && !$("prodColor").value.trim()) $("prodColor").value = "warna dominan " + col.name;
+      }
+      var ratio = nearestRatio(w, h, DATA.ratios);
+      detected.ratio = ratio;
+      if (!userTouched.ratio) $("ratio").value = ratio;
+      showDetect();
+    } catch (e) {}
+  }
+  var detecting = false;
+  function detectWithGemini(manual) {
+    if (detecting) return;
+    if (!photo) { if (manual) { showError("Upload dulu foto produk lo di langkah 1, baru deteksi bisa jalan."); $("drop").scrollIntoView({ behavior: "smooth", block: "center" }); } return; }
+    var key = currentKey();
+    if (!key) { if (manual) { showError("Deteksi kategori/nama butuh API key Gemini lo (gratis, kuota teksnya ada). Tempel di langkah 4 — atau isi form manual, deteksi warna/rasio tetap jalan tanpa key."); $("apiKey").scrollIntoView({ behavior: "smooth", block: "center" }); } return; }
+    detecting = true;
+    var btn = $("btnDetect"); btn.disabled = true; btn.textContent = "⏳ Lagi mendeteksi…";
+    var catList = Object.keys(DATA.categories).map(function (k) {
+      return k + " (" + DATA.categories[k].label + "): " + DATA.categories[k].items.map(function (it) { return it[0]; }).join(", ");
+    }).join("\n");
+    var instruction = "Lihat foto produk ini. Jawab HANYA JSON valid tanpa teks lain, format persis: {\"kategori\":\"<key kategori>\",\"jenis\":\"<jenis persis dari daftar>\",\"nama\":\"<nama produk singkat bahasa Indonesia>\",\"warna_bahan\":\"<warna dan bahan kemasan/produk, singkat bahasa Indonesia>\"}. Pilih kategori (pakai key-nya) dan jenis HANYA dari daftar ini:\n" + catList;
+    fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify({
+        contents: [{ parts: [ { text: instruction }, { inline_data: { mime_type: photo.mime, data: photo.base64 } } ] }],
+        generationConfig: { responseMimeType: "application/json", temperature: 0.1 }
+      })
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (json) {
+        if (!res.ok) throw new Error(detectError(res.status, json && json.error && json.error.message));
+        return json;
+      });
+    }).then(function (json) {
+      var parts = (((json.candidates || [])[0] || {}).content || {}).parts || [];
+      var text = parts.map(function (x) { return x.text || ""; }).join("");
+      var det = parseDetectJson(text, DATA);
+      if (!det) throw new Error("Deteksi gagal: jawaban AI nggak bisa dibaca. Coba ketuk Deteksi lagi, atau isi form manual — nggak ada yang rusak.");
+      detected.ai = det;
+      if (det.categoryKey && (manual || !userTouched.prodCat)) {
+        $("prodCat").value = det.categoryKey; fillItems(det.categoryKey);
+        if (det.itemIndex >= 0 && (manual || !userTouched.prodItem)) $("prodItem").value = String(det.itemIndex);
+      }
+      if (det.name && (manual || (!userTouched.prodName && !$("prodName").value.trim()))) $("prodName").value = det.name;
+      if (det.color && (manual || !userTouched.prodColor)) $("prodColor").value = det.color;
+      showDetect(); refreshPromptReady();
+      toast("Produk terdeteksi ✨");
+    }).catch(function (err) {
+      var msg = err && err.message ? err.message : "";
+      if (err instanceof TypeError || /failed to fetch|network/i.test(msg))
+        msg = "Deteksi gagal: koneksi ke Google putus. Cek internet lo. Form tetap bisa diisi manual.";
+      if (manual || /API key|kuota/i.test(msg)) showError(msg);
+    }).then(function () {
+      detecting = false; btn.disabled = false; btn.textContent = "🔍 Deteksi produk otomatis";
+    });
+  }
+  $("btnDetect").onclick = function () { clearError(); detectWithGemini(true); };
 
   // ---- API key BYOK ----
   function refreshKeyStatus() {
@@ -375,6 +630,7 @@ if (typeof document !== "undefined") {
     var inp = $("apiKey"); inp.type = inp.type === "password" ? "text" : "password";
   };
   refreshKeyStatus();
+  refreshPromptReady();
 
   function currentKey() {
     var k = $("apiKey").value.trim();
@@ -395,6 +651,10 @@ if (typeof document !== "undefined") {
       document.body.removeChild(ta);
     }
   }
+  $("btnBigCopy").onclick = function () {
+    refreshPromptReady();
+    copyText(lastPrompt, "Prompt tersalin — paste di Gemini/Flow bareng foto produk lo");
+  };
   $("btnCopyPrompt").onclick = function () {
     lastPrompt = buildPrompt(getState());
     $("promptText").textContent = lastPrompt;
@@ -407,7 +667,7 @@ if (typeof document !== "undefined") {
     ["background", "lighting", "angle", "props", "model", "mood", "style"].forEach(function (id) { randomPick($(id)); });
     $("presetSelect").value = "";
   }
-  $("btnRandom").onclick = function () { randomizeStyle(); toast("🎲 Gaya acak dibuat — tinggal Buat foto studio"); };
+  $("btnRandom").onclick = function () { randomizeStyle(); refreshPromptReady(); toast("🎲 Gaya acak dibuat — tinggal Buat foto studio"); };
 
   // ---- generate ----
   function setBusy(b) {
